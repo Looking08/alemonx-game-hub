@@ -10,20 +10,7 @@ export async function valAgentsCard(keyword) {
   const kw = String(keyword || '').trim()
   const hit = kw ? items.filter((item) => item.name.includes(kw) || (item.role || '').includes(kw)) : items
 
-  if (!hit.length) {
-    return {
-      model: {
-        eyebrow: '无畏契约 · 特工',
-        title: `没有匹配「${kw}」的特工`,
-        accent: ACCENT.val,
-        theme: 'val',
-        icon: ICON.val,
-        note: '发「/瓦英雄」看全部特工。',
-        footer: '/瓦英雄'
-      },
-      text: `没有匹配「${kw}」的特工。`
-    }
-  }
+  if (!hit.length) return { type: 'text', text: kw ? '没有匹配的特工，请检查关键词。' : '暂无特工资料。', buttons: [[['特工图鉴', '/瓦英雄'], ['帮助', '/瓦帮助']]] }
 
   // valorant-api 的图标国内基本连不上，所以头像用掌瓦 CDN 的 agent_id 大图（离线快照里没有就退化成文字瓷砖）
   const icons = await imgList(hit.map((item) => item.icon || ''))
@@ -32,7 +19,7 @@ export async function valAgentsCard(keyword) {
     model: {
       eyebrow: '无畏契约 · 特工',
       title: kw ? `匹配「${kw}」` : `全部 ${count} 位特工`,
-      subtitle: kw ? `命中 ${hit.length} 位` : '发「/瓦特工」看你的特工熟练度',
+      subtitle: kw ? `命中 ${hit.length} 位` : '',
       accent: ACCENT.val,
       theme: 'val',
       icon: ICON.val,
@@ -44,8 +31,7 @@ export async function valAgentsCard(keyword) {
           aspect: 1,
           items: hit.map((item, i) => ({ src: icons[i], label: item.name, sub: item.role || '' }))
         }
-      ],
-      footer: '/瓦英雄'
+      ]
     },
     text: `【无畏特工】共 ${hit.length} 位：${hit.map((item) => item.name).join('、')}`
   }
@@ -83,8 +69,7 @@ export async function valMapsCard(userKey) {
                 sub: `胜率 ${pct(item.winRate, 1)} · KD ${dec(item.kd, 2)}`
               }))
             }
-          ],
-          footer: '/瓦地图'
+          ]
         },
         text: `【无畏地图数据】${data.items.map((item) => `${item.name} ${item.winRate}%`).join('、')}`
       }
@@ -94,6 +79,7 @@ export async function valMapsCard(userKey) {
   }
 
   const { count, items } = await val.maps()
+  if (!items.length) return { type: 'text', empty: true, text: '暂无地图数据。' }
   const names = items.map((item) => item.name).filter(Boolean)
   const distinct = names.filter((name, i) => names.indexOf(name) === i)
   // 地图原画是预先生成的本地图，可以放心做成网格
@@ -115,12 +101,11 @@ export async function valMapsCard(userKey) {
       model: {
         eyebrow: '无畏契约 · 地图',
         title: `全部 ${tiles.length} 张地图`,
-        subtitle: '登录后发「/瓦地图」看每张图的胜率与 KD',
+        subtitle: '登录后可查看各地图的胜率与 KD',
         accent: ACCENT.val,
         theme: 'val',
         icon: ICON.val,
-        sections: [{ title: '地图一览', kind: 'grid', columns: 4, aspect: 0.5625, items: tiles }],
-        footer: '/瓦地图'
+        sections: [{ title: '地图一览', kind: 'grid', columns: 4, aspect: 0.5625, items: tiles }]
       },
       text: `【无畏地图】共 ${count} 张：${distinct.join('、')}`
     }
@@ -130,12 +115,11 @@ export async function valMapsCard(userKey) {
     model: {
       eyebrow: '无畏契约 · 地图',
       title: `全部 ${distinct.length} 张地图`,
-      subtitle: '登录后发「/瓦地图」看每张图的胜率与 KD',
+      subtitle: '登录后可查看各地图的胜率与 KD',
       accent: ACCENT.val,
       theme: 'val',
       icon: ICON.val,
-      sections: [{ kind: 'chips', chips: distinct }],
-      footer: '/瓦地图'
+      sections: [{ kind: 'chips', chips: distinct }]
     },
     text: `【无畏地图】共 ${count} 张：${distinct.join('、')}`
   }
@@ -218,8 +202,7 @@ export async function valMatchDetailCard(userKey, index) {
           rows: enemyRows
         }
       ],
-      note: '掌瓦数据有 1~2 小时延迟；发「/瓦详细2」换一局看。',
-      footer: `/瓦详细${d.index} · 共 ${d.total} 局`
+      note: '掌瓦数据有 1~2 小时延迟。'
     },
     text: `【对局详情·瓦】第 ${d.index}/${d.total} 局 ${d.mapName} ${d.winScore}:${d.loseScore} ${d.resultTitle}，我的KDA ${d.myKda}`
   }
@@ -258,8 +241,7 @@ export async function valPeersCard(userKey, index) {
       accent: ACCENT.val,
       theme: 'val',
       icon: ICON.val,
-      sections: [{ title: '按 ACS 排序', kind: 'rows', indexed: false, rows }],
-      footer: '/瓦同场'
+      sections: [{ title: '按 ACS 排序', kind: 'rows', indexed: false, rows }]
     },
     text: `【/瓦同场】${d.mapName}：${players.map((p) => `${p.name}(${p.score})`).join('、')}`
   }
@@ -276,6 +258,7 @@ const VAL_WEAPON_SORT = {
 export async function valWeaponsCard(userKey, sortKey) {
   const val = await games.val()
   const data = await val.weapons(userKey)
+  if (!data.items.length) return { type: 'text', empty: true, text: '本赛季暂无枪械数据。' }
   const key = Object.keys(VAL_WEAPON_SORT).find((name) => String(sortKey || '').includes(name)) || '击杀'
   const items = [...data.items].sort((a, b) => VAL_WEAPON_SORT[key](b) - VAL_WEAPON_SORT[key](a))
   const icons = await imgList(items.slice(0, 14).map((item) => item.icon))
@@ -306,9 +289,8 @@ export async function valWeaponsCard(userKey, sortKey) {
       accent: ACCENT.val,
       theme: 'val',
       icon: ICON.val,
-      sections: [{ title: '枪械', hint: '发「/瓦枪械 爆头」换排序', kind: 'rows', rows }],
-      note: data.count ? '' : '本赛季还没有枪械数据，打几局再看。',
-      footer: '/瓦枪械'
+      sections: [{ title: '枪械', kind: 'rows', rows }],
+      note: data.count ? '' : '本赛季还没有枪械数据，打几局再看。'
     },
     text: `【/瓦枪械】${data.count} 把，共 ${totalKills} 杀`
   }
@@ -318,6 +300,7 @@ export async function valWeaponsCard(userKey, sortKey) {
 export async function valAgentsPerfCard(userKey) {
   const val = await games.val()
   const data = await val.agentsPerf(userKey)
+  if (!data.items.length) return { type: 'text', empty: true, text: '本赛季暂无特工数据。' }
   const icons = await imgList(data.items.map((item) => item.avatar))
 
   return {
@@ -340,9 +323,7 @@ export async function valAgentsPerfCard(userKey) {
             sub: `${item.matches} 场 · ${item.winRate}%`
           }))
         }
-      ],
-      note: data.count ? '' : '本赛季还没有特工数据。',
-      footer: '/瓦特工'
+      ]
     },
     text: `【瓦特工熟练度】${data.items.map((item) => `${item.name} ${item.matches}场`).join('、')}`
   }
@@ -379,20 +360,7 @@ export async function valPanelCard(userKey, mode = 'panel') {
   const panel = await val.panel(userKey)
 
   if (mode === 'battles') {
-    if (!panel.count) {
-      return {
-        model: {
-          eyebrow: '无畏契约 · 战绩',
-          title: '最近没有对局',
-          accent: ACCENT.val,
-          theme: 'val',
-          icon: ICON.val,
-          note: '掌瓦接口正常，只是这个号近期没有战绩。',
-          footer: '/瓦战绩'
-        },
-        text: '【无畏最近战绩】最近没有对局记录。'
-      }
-    }
+    if (!panel.count) return { type: 'text', empty: true, text: '最近没有无畏契约对局记录。' }
     return {
       model: {
         eyebrow: '无畏契约 · 战绩',
@@ -401,8 +369,7 @@ export async function valPanelCard(userKey, mode = 'panel') {
         accent: ACCENT.val,
         theme: 'val',
         icon: ICON.val,
-        sections: [{ title: '对局', kind: 'rows', rows: await battleRows(panel) }],
-        footer: '/瓦战绩'
+        sections: [{ title: '对局', kind: 'rows', rows: await battleRows(panel) }]
       },
       text: `【无畏最近战绩】共 ${panel.count} 局`
     }
@@ -418,8 +385,7 @@ export async function valPanelCard(userKey, mode = 'panel') {
       icon: ICON.val,
       stats: valStats(panel),
       sections: panel.count ? [{ title: `最近 ${panel.count} 局`, kind: 'rows', rows: await battleRows(panel) }] : [],
-      note: panel.count ? '' : '最近没有对局记录。',
-      footer: '/瓦面板'
+      note: panel.count ? '' : '最近没有对局记录。'
     },
     text: `【无畏掌瓦面板】${panel.nickname || ''}`
   }

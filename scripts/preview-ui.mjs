@@ -1,15 +1,16 @@
 /**
  * 版式预览：用合成数据把每一种区块都画一遍，不依赖任何游戏账号。
  *   node scripts/preview-ui.mjs
- * 产出 preview/ui-*.jpg
+ * 产出 preview/ui-*.jpg，扫码示例为 PNG
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loginQrCard } from '../src/features/account/cards.mjs'
 import { cardHtml } from '../src/game/render/card.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const OUT = path.join(HERE, '..', 'preview')
+const OUT = process.env.ALEMONJS_WEGAME_PREVIEW_DIR || path.join(HERE, '..', 'preview')
 fs.mkdirSync(OUT, { recursive: true })
 
 /** 灰色占位图，避免预览依赖外网 */
@@ -69,7 +70,7 @@ const MODELS = {
       }
     ],
     note: '掌瓦数据有 1~2 小时延迟；发「/瓦详细2」换一局看。',
-    footer: '/瓦详细2 · 共 10 局'
+    footer: '第 2 局 · 共 10 局'
   },
 
   'ui-banner': {
@@ -95,7 +96,7 @@ const MODELS = {
     ],
     sections2: null,
     note: '本局吃鸡！',
-    footer: '/和平详细1 · 共 10 局'
+    footer: '第 1 局 · 共 10 局'
   },
 
   'ui-grid': {
@@ -115,23 +116,10 @@ const MODELS = {
         }))
       }
     ],
-    footer: '/英雄列表 · 共 132 位'
+    footer: '共 132 位'
   },
 
-  'ui-qr': {
-    theme: 'common',
-    eyebrow: '扫码登录 · 微信通道',
-    title: '用微信扫码',
-    subtitle: '60 秒内有效，扫完不用再发指令',
-    sections: [
-      {
-        kind: 'image',
-        image: { src: ph(320, 320, '#1c2733', 'QR'), width: 320, height: 320 }
-      }
-    ],
-    note: '扫完请在小窗里点「登录」，机器人会自动回一张结果卡。',
-    footer: '/营地登录 微信'
-  },
+  'ui-qr': (await loginQrCard('kog', ph(320, 320, '#1c2733', 'QR'), '王者营地')).model,
 
   'ui-chips': {
     theme: 'common',
@@ -150,8 +138,8 @@ const { renderHtmlToPng, closeRenderer } = await import('../src/game/render/shot
 for (const [name, model] of Object.entries(MODELS)) {
   if (model.sections2 === null) delete model.sections2
   const { html, width, height } = cardHtml(model)
-  const buf = await renderHtmlToPng(html, { width, height })
-  const file = path.join(OUT, `${name}.jpg`)
+  const buf = await renderHtmlToPng(html, { width, height, format: model.png ? 'png' : 'jpeg', cache: !model.png })
+  const file = path.join(OUT, `${name}.${model.png ? 'png' : 'jpg'}`)
   fs.writeFileSync(file, buf)
   console.log(`${file}  宽 ${width} CSS px  ${(buf.length / 1024).toFixed(0)}KB`)
 }

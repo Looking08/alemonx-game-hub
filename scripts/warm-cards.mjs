@@ -3,7 +3,7 @@
  *
  * 为什么要预热：Chrome 冷启动一张要接近 20 秒，用户发第一条指令要干等。
  * 预渲染把 html 哈希对应的 PNG 落到 render/cache/，运行时命中就是几毫秒。
- * 公共卡片（英雄列表、瓦地图、瓦英雄、帮助、错误提示）所有人共用同一份缓存。
+ * 公共卡片（英雄列表、瓦地图、瓦英雄）所有人共用同一份缓存。
  */
 import { setting } from '../runtime/lib/settings.mjs'
 import fs from 'node:fs'
@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url'
 import * as cards from '../src/game/cards.mjs'
 import { cardHtml } from '../src/game/render/card.mjs'
 import { renderHtmlToPng, closeRenderer } from '../src/game/render/shot.mjs'
-import { helpModel, pingModel, helloModel, statusModel } from '../src/game/cards-response.mjs'
 
 const userKey = process.argv[2] || setting('USER')
 const OUT = setting('PREVIEW_DIR') || fileURLToPath(new URL('../preview/warm', import.meta.url))
@@ -44,19 +43,7 @@ const tasks = [
         ['status-user', () => cards.statusCard(userKey)]
       ]
     : []),
-  ['unbind-usage', () => cards.unbindCard(userKey || '', '')],
-  ['unbind-kog', () => cards.unboundCard('kog')],
-  [
-    'error-notlogin',
-    () => cards.errorCard('尚未登录', '没有找到这个 QQ 名下的王者营地凭证', ['营地登录', '和平登录', '瓦登录'])
-  ],
-  ['error-fail', () => cards.errorCard('查询失败', '营地接口返回异常：登录态失效')],
-  ['login-timeout', () => cards.loginResultCard('kog', 'timeout', '二维码已过期，请重新发送「/营地登录」')],
-  ['login-success', () => cards.loginResultCard('kog', 'success', '眸藏泪')],
-  ['resp-help', () => ({ model: helpModel() })],
-  ['resp-ping', () => ({ model: pingModel() })],
-  ['resp-hello', () => ({ model: helloModel('自检') })],
-  ['resp-status', () => ({ model: statusModel() })]
+
 ]
 
 function scale(text) {
@@ -71,6 +58,7 @@ for (const [name, make] of tasks) {
   const t0 = Date.now()
   try {
     const payload = await make()
+    if (payload?.type === 'text') continue
     let model = payload
     if (payload && payload.model) model = payload.model
     if (!model) throw new Error('没有拿到卡片模型')

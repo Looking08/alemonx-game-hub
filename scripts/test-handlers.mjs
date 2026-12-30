@@ -75,9 +75,9 @@ for (const [key, handler] of Object.entries(handlers)) {
   const started = Date.now()
   try {
     const result = await handler(arg, userKey)
-    const title = result?.model?.title || (result?.image ? 'PNG' : '')
+    const title = result?.model?.title || (result?.image ? 'PNG' : result?.text ? '文本' : '')
     const ms = Date.now() - started
-    if (!title) throw new Error('没有返回卡片模型')
+    if (!title) throw new Error('没有返回图片或正文')
     console.log(`✓ ${key.padEnd(8)} ${String(ms).padStart(6)}ms  ${title}`)
     ok += 1
   } catch (error) {

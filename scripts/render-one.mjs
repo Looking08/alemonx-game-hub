@@ -32,6 +32,10 @@ async function main() {
   const { gameIdOf } = await import('../src/game/menu.mjs')
   const game = name === 'unbindCard' && gameIdOf(args[1])
   const payload = game ? cards.unboundCard(game) : await cards[name](...args)
+  if (payload?.type === 'text') {
+    console.log(payload.text)
+    return
+  }
   const model = payload?.model || payload
   const { html, width, height } = cardHtml(model)
 

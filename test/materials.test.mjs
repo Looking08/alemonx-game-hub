@@ -36,8 +36,8 @@ test('管理权限、参数与按钮范围，不允许无参数卸载', async ()
   assert.match((await materialCard('腾游安装素材', '全部', false)).text, /仅机器人主人/)
   for (const arg of ['', '王者 全部', '../', 'constructor']) assert.match((await materialCard('腾游卸载素材', arg, true)).text, /请指定/)
   const card = await materialCard('腾游素材', '和平精英', true)
-  assert.ok(card.materialButtons.flat().some(([, cmd]) => cmd === '/腾游卸载素材 和平'))
-  assert.ok(card.materialButtons.flat().every(([, cmd]) => cmd.startsWith('/腾游')))
+  assert.ok(card.buttons.flat().some(([, cmd]) => cmd === '/腾游卸载素材 和平'))
+  assert.ok(card.buttons.flat().every(([, cmd]) => cmd.startsWith('/腾游')))
 })
 
 test('并发复用、拒绝冲突、增量更新、失败回退、镜像修复、卸载隔离', async t => {
@@ -127,6 +127,8 @@ test('批量操作开始即保留所有目标，单包失败不影响其它包�
   await assert.rejects(manage('val', '卸载'), /正在使用/)
   gate.resolve()
   const result = await all
+  assert.equal(result.type, 'text')
+  assert.equal(result.model, undefined)
   assert.match(result.text, /和平精英.*安装失败/)
   assert.equal(status('pubg').state, '未安装')
   assert.equal(status('kog').state, '已安装')
@@ -156,4 +158,55 @@ test('未装包的瓦优先访问 Riot，慢请求不阻塞后续离线图片，
   gate.resolve()
   await imgData(slow)
   assert.deepEqual(out.map(Boolean), [false, true, true])
+})
+
+test('耗时安装先发一次进度，等待发送结束再发结果，快速检查只回复一次', { timeout: 12000 }, async t => {
+  const { createTestApp } = await import('alemonjs/testing')
+  const { ResultCode } = await import('alemonjs')
+  const { default: plugin } = await import('../lib/index.js')
+  const app = createTestApp({ timeoutMs: 10000 })
+  await app.mount(plugin, undefined, 'alemonjs-wegame')
+  const download = Promise.withResolvers()
+  const progress = Promise.withResolvers()
+  const sent = Promise.withResolvers()
+  const replies = []
+  t.after(async () => {
+    download.resolve()
+    sent.resolve()
+    await app.dispose()
+  })
+  t.mock.method(globalThis, 'fetch', async request => {
+    if (request.startsWith('https://index.invalid/')) return Response.json(fixture(2, image))
+    await download.promise
+    return new Response(image)
+  })
+  app.actions.on('message.send', async ({ payload }) => {
+    const nodes = payload.params.format
+    replies.push(nodes)
+    if (replies.length === 1) {
+      progress.resolve()
+      await sent.promise
+    }
+    return [{ code: ResultCode.Ok, data: { id: 'receipt' } }]
+  })
+  const event = text => app.events.groupMessage({ platform: 'onebot', botId: 'local', userId: 'owner', groupId: 'g', text }, { IsMaster: true })
+  const task = app.dispatch(event('/腾游安装素材 和平'))
+  await progress.promise
+  download.resolve()
+  await manage('pubg', '安装')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(replies.length, 1)
+  assert.equal(replies[0].length, 1)
+  assert.match(replies[0][0].value, /^正在安装和平精英素材/)
+  assert.doesNotMatch(replies[0][0].value, /\/腾游/)
+  sent.resolve()
+  assert.deepEqual((await task).errors, [])
+  assert.equal(replies.length, 2)
+  assert.match(replies[1][0].value, /已安装.*1 张/)
+  assert.match(replies[1][0].value, /\/腾游检查素材 和平/)
+  await app.clock.advance(1100)
+  assert.deepEqual((await app.dispatch(event('/腾游检查素材 和平'))).errors, [])
+  assert.equal(replies.length, 3)
+  assert.match(replies[2][0].value, /1 张完整/)
+  await app.unmount('alemonjs-wegame')
 })

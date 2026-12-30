@@ -134,6 +134,15 @@ test('真实 AlemonJS 路由、菜单图片、跨插件状态与本人解绑', a
   assert.equal(status.games[0].nickname, 'qq:42')
   assert.ok(!JSON.stringify(status).includes('never-send'))
   assert.match((await statusCard('qq:42')).text, /1 \/ 3/)
+  const { unbindCard } = await import('../lib/game/cards.js')
+  const select = await unbindCard('qq:42', '')
+  assert.deepEqual(select.buttons, [[['王者', '/解绑 王者', false]]])
+  const invalid = await app.dispatch(event('/解绑 王者 和平', '42'))
+  assert.deepEqual(invalid.errors, [])
+  const selection = app.calls.at(-1).request.payload.params.format
+  assert.equal(selection[0].type, 'Text')
+  assert.match(selection[0].value, /一次选择一个游戏/)
+  assert.equal((await call('get_status')).logged, 1)
   await call('unbind', { game: 'kog' })
   assert.equal((await call('get_status')).logged, 0)
   assert.ok(db.getAccount('kog', 'qq:43'))
@@ -272,8 +281,10 @@ test('三游戏双通道登录，二维码回复和独立后台推送', { skip: 
     )
     const { payload } = actions[1].request
     assert.equal(privateChat ? payload.UserId : payload.ChannelId, privateChat ? user : '66')
-    assert.deepEqual(payload.params.format.map(node => node.type), ['Image', 'Text'])
-    assert.match(payload.params.format[1].value, /\/登录状态/)
+    assert.deepEqual(payload.params.format.map(node => node.type), ['Text'])
+    assert.match(payload.params.format[0].value, /登录成功/)
+    assert.match(payload.params.format[0].value, /\/登录状态/)
+    assert.match(actions[0].request.payload.params.format[1].value, /100 秒/)
   }
 })
 
@@ -320,12 +331,12 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
   for (const key of [...Object.keys(handlers), '瓦详细12', '王者详情3', '和平详细1']) {
     const arg = key === '解绑' ? '' : key === '对局' ? '瓦 1' : '1'
     const card = await resolveHandler(key, arg)(arg, owner)
-    assert.ok(card.image || (card.model && card.text), key)
+    assert.ok(card.image || (card.model && card.text) || (card.type === 'text' && card.text), key)
     assert.doesNotMatch(card.text, /游戏中心|游戏帮助|alemonjs-wegame/i, key)
     if (card.model) {
       const footer = cardHtml(card.model).html.match(/<footer>(.*?)<\/footer>/s)?.[1] || ''
       assert.match(footer, /腾讯游戏/, key)
-      assert.equal(footer.split('/腾游帮助').length, 2, key)
+      assert.doesNotMatch(footer, /\/腾游帮助/, key)
     }
   }
   assert.deepEqual(calls.slice(-3), [
@@ -354,7 +365,10 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
     const result = await app.dispatch(event)
     assert.deepEqual(result.errors, [], key)
     assert.equal(result.messages.length, 1, key)
-    assert.deepEqual(result.messages[0].nodes.map(n => n.type), ['Image','BT.group'], key)
+    const plain = ['ping', 'hello', '状态'].includes(key)
+    const image = ['腾游帮助','游戏帮助','王者帮助','和平帮助','瓦帮助','登录状态','对局','王者主页','王者对局详情','角色卡','和平战绩详情','瓦面板','瓦对局详情','瓦同场','瓦详细12','王者详情3','和平详细1'].includes(key)
+    const expected = plain ? ['Text'] : [image ? 'Image' : 'Text', 'BT.group']
+    assert.deepEqual(result.messages[0].nodes.map(n => n.type), expected, key)
   }
   // 通过真实派发核对前缀剥离、别名、多个参数和发送到引擎的局号。
   for (const prefix of ['/', '#', '＃', '!', '！', '']) {

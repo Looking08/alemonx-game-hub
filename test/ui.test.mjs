@@ -202,7 +202,7 @@ test('菜单、帮助、登录与错误提示优先展示单个 /，兼容前缀
   const { level1Html } = await import('../lib/game/menu/html.js')
   const { level1Text, gameHelpText } = await import('../lib/game/menu.js')
   const { loginResultCard, loginQrCard, errorCard } = await import('../lib/game/cards.js')
-  const { helpModel, helpText } = await import('../lib/game/cards-response.js')
+  const { helpText } = await import('../lib/game/cards-response.js')
   const overview = level1Html()
   const text = level1Text()
   for (const game of GAMES) {
@@ -216,25 +216,27 @@ test('菜单、帮助、登录与错误提示优先展示单个 /，兼容前缀
       assert.ok(text.includes('/' + channel.cmd))
       assert.ok(detail.includes('/' + channel.cmd))
       const retry = loginResultCard(game.id, 'expired', '', { channel: channel.key })
-      assert.deepEqual(retry.model.sections[0].chips, ['/' + channel.cmd])
-      assert.ok(retry.text.includes('/' + channel.cmd))
+      assert.equal(retry.type, 'text')
+      assert.equal(retry.buttons[0][0][1], '/' + channel.cmd)
+      assert.ok(!retry.text.includes('/' + channel.cmd))
       const qr = await loginQrCard(game.id, '', '', { channel: channel.key })
       assert.equal(qr.retry, '/' + channel.cmd)
-      assert.equal(qr.model.footer, qr.retry)
+      assert.equal(qr.type, 'image-text')
+      assert.match(qr.text, /100 秒/)
+      assert.doesNotMatch(cardHtml(qr.model).html, /100 秒|扫一扫|请勿转发|确认登录|腾游帮助/)
+      assert.ok(qr.buttons[0][0][1] !== qr.retry)
       const scanned = loginResultCard(game.id, 'scanned', '', { channel: channel.key })
-      assert.deepEqual(scanned.model.sections, [])
+      assert.deepEqual(cardActions(scanned), [])
       assert.match(scanned.text, /确认登录/)
       assert.doesNotMatch(scanned.text, /重新登录/)
     }
     const success = loginResultCard(game.id, 'success', '昵称 #1')
-    assert.deepEqual(success.model.sections[0].chips, game.privateQueries.map(q => '/' + q.cmd))
+    assert.equal(success.type, 'text')
+    assert.ok(cardActions(success).flat().some(([,cmd]) => cmd === '/登录状态'))
   }
-  for (const section of helpModel().sections) {
-    for (const row of section.rows) assert.ok(row.main.split(' · ').every(cmd => /^\/[^/]/.test(cmd)))
-  }
-  assert.match(helpText(), /「\/腾游帮助」/)
+  assert.match(helpText(), /\/王者帮助/)
   const error = errorCard('提示', '请重试', ['#王者帮助', '/瓦登录 QQ', '和平帮助'])
-  assert.deepEqual(error.model.sections[0].chips, ['/王者帮助', '/瓦登录 QQ', '/和平帮助'])
+  assert.deepEqual(error.buttons.flat().map(([,cmd]) => cmd), ['/王者帮助', '/瓦登录 QQ'])
 })
 
 test('同一指令使用六种输入方式时，查询与登录别名解析一致，回发按钮保留单个斜杠', async () => {
@@ -289,22 +291,18 @@ test('腾讯游戏使用 /腾游帮助，旧入口仍能打开同一菜单，出
   }
 })
 
-test('通用图片和文字兜底使用腾讯游戏，旧指令只在指令位置转换', async () => {
+test('通用文字回复使用腾讯游戏，旧指令只在指令位置转换', async () => {
   const general = await import('../lib/game/cards-response.js')
   const { commandText } = await import('../lib/game/args.js')
   const { errorCard } = await import('../lib/game/cards.js')
   const error = errorCard('查询失败', '请稍后再试', ['游戏帮助', '#游戏帮助 王者'])
-  for (const model of [general.helpModel(), general.helloModel('昵称'), general.pingModel(), general.statusModel(), error.model]) {
-    const { html } = cardHtml(model)
-    assert.ok(html.includes('腾讯游戏'))
-    assert.ok(html.includes('/腾游帮助'))
-    assert.doesNotMatch(html, /游戏中心|游戏帮助|alemonjs-wegame/i)
-  }
+  assert.equal(error.type, 'text')
+  assert.equal(error.model, undefined)
   for (const text of [general.helpText(), general.helloText('昵称'), general.pingText(), general.statusText(), error.text]) {
     assert.doesNotMatch(text, /游戏中心|游戏帮助|alemonjs-wegame/i)
   }
   assert.match(general.statusText(), /^腾讯游戏运行状态/)
-  assert.deepEqual(error.model.sections[0].chips, ['/腾游帮助', '/腾游帮助 王者'])
+  assert.deepEqual(error.buttons.flat().map(([,cmd]) => cmd), ['/腾游帮助', '/腾游帮助 王者'])
   assert.equal(commandText('英雄列表 游戏帮助'), '/英雄列表 游戏帮助')
-  assert.equal(general.helloModel('游戏帮助').title, 'hello, 游戏帮助')
+  assert.equal(general.helloText('游戏帮助'), '你好，游戏帮助！')
 })

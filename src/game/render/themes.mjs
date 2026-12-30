@@ -70,7 +70,7 @@ export function frame(model, content, css = '', type = '') {
   const id = themeOf(model.theme)
   const brand = id === 'common' ? DISPLAY_NAME : `${DISPLAY_NAME} · ${series[id][0]}`
   const note = String(model.footer || '')
-  const footer = note.includes(HELP_COMMAND) ? note : [note, HELP_COMMAND].filter(Boolean).join('　')
+  const footer = type.includes('menu') && !note.includes(HELP_COMMAND) ? [note, HELP_COMMAND].filter(Boolean).join('　') : note
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(model.title)}</title><style>${base}${css}</style></head>
  <body><div class="page ${id} ${type} ${model.mode === 'dark' ? 'dark' : ''}">
  ${cover(model)}<main>${content}</main>

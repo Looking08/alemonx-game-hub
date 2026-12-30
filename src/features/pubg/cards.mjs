@@ -46,8 +46,7 @@ export async function pubgProfileCard(userKey) {
               rows: extra.map((item) => ({ main: item.label, right: `<span class="k">${item.value}</span>` }))
             }
           ]
-        : [],
-      footer: '/角色卡'
+        : []
     },
     text: `【和平营地角色卡】${data.nickname || ''}`
   }
@@ -57,20 +56,7 @@ export async function pubgRecentCard(userKey) {
   const pubg = await games.pubg()
   const { count, items } = await pubg.recent(userKey)
 
-  if (!count) {
-    return {
-      model: {
-        eyebrow: '和平精英 · 战绩',
-        title: '最近没有对局',
-        accent: ACCENT.pubg,
-        theme: 'pubg',
-        icon: ICON.pubg,
-        note: '接口正常，只是这个号近期没有可查的对局记录。',
-        footer: '/和平战绩'
-      },
-      text: '【和平最近战绩】最近没有对局记录。'
-    }
-  }
+  if (!count) return { type: 'text', empty: true, text: '最近没有和平精英对局记录。' }
 
   const source = items.slice(0, 12)
   const icons = await imgList(source.map((item) => item.modeIcon || ''))
@@ -97,12 +83,10 @@ export async function pubgRecentCard(userKey) {
     model: {
       eyebrow: '和平精英 · 战绩',
       title: `最近 ${count} 局`,
-      subtitle: '发「/和平战绩详情 序号」看单局明细',
       accent: ACCENT.pubg,
       theme: 'pubg',
       icon: ICON.pubg,
-      sections: [{ title: '对局', kind: 'rows', rows }],
-      footer: '/和平战绩'
+      sections: [{ title: '对局', kind: 'rows', rows }]
     },
     text: `【和平最近战绩】共 ${count} 局`
   }
@@ -153,8 +137,7 @@ export async function pubgBattleDetailCard(userKey, index) {
         d.survival && { label: '存活', value: d.survival },
         d.playerNum && { label: '参赛', value: `${d.playerNum} 队` }
       ].filter((item) => item && item.value !== '—'),
-      note: d.resultDesc || '',
-      footer: `/和平详细${d.index} · 共 ${d.total} 局`
+      note: d.resultDesc || ''
     },
     text: `【对局详情·和平】第 ${d.index}/${d.total} 局 ${d.mapMode} 第${d.rank}名 淘汰${d.kills} 伤害${d.damage}`
   }
@@ -165,20 +148,7 @@ export async function pubgWeaponsCard(userKey) {
   const pubg = await games.pubg()
   const { count, items } = await pubg.weapons(userKey)
 
-  if (!count) {
-    return {
-      model: {
-        eyebrow: '和平精英 · 枪械',
-        title: '还没有枪械熟练度数据',
-        accent: ACCENT.pubg,
-        theme: 'pubg',
-        icon: ICON.pubg,
-        note: '打出几局之后营地才会统计。',
-        footer: '/枪械熟练度'
-      },
-      text: '【/枪械熟练度】暂无数据'
-    }
-  }
+  if (!count) return { type: 'text', empty: true, text: '暂无枪械熟练度数据，完成对局后再来查看吧。' }
 
   const icons = await imgList(items.slice(0, 14).map((item) => item.icon))
   const totalKills = items.reduce((sum, item) => sum + item.kills, 0)
@@ -208,8 +178,7 @@ export async function pubgWeaponsCard(userKey) {
       accent: ACCENT.pubg,
       theme: 'pubg',
       icon: ICON.pubg,
-      sections: [{ title: '按击杀排序', kind: 'rows', rows }],
-      footer: '/枪械熟练度'
+      sections: [{ title: '按击杀排序', kind: 'rows', rows }]
     },
     text: `【/枪械熟练度】${count} 把，共 ${totalKills} 杀，最常用 ${best.name}`
   }
@@ -219,6 +188,8 @@ export async function pubgWeaponsCard(userKey) {
 export async function pubgHonorCard(userKey) {
   const pubg = await games.pubg()
   const d = await pubg.honor(userKey)
+  if (!d.badges.length && !d.highestDivName && !d.bestIncomeName && !d.huntedDiv && !d.vsTeamDiv && !d.likes)
+    return { type: 'text', empty: true, text: '暂未获得王牌印记。' }
   const icons = await imgList(d.badges.map((item) => item.icon))
 
   const rows = d.badges.map((item, i) => ({
@@ -254,8 +225,7 @@ export async function pubgHonorCard(userKey) {
         d.huntedValue !== '' && { label: '狩猎积分', value: `${d.huntedValue}`, note: d.huntedDiv || '' }
       ].filter(Boolean),
       sections: rows.length ? [{ title: '已获得印记', hint: `${rows.length} 项`, kind: 'rows', rows }] : [],
-      note: rows.length ? '' : '还没有拿到印记：经典模式打到王牌、地铁逃生撤离带出物资都会记一笔。',
-      footer: '/王牌印记'
+      note: rows.length ? '' : '还没有拿到印记：经典模式打到王牌、地铁逃生撤离带出物资都会记一笔。'
     },
     text: `【/王牌印记】最高 ${d.highestDivName || '—'}，${d.badges.map((b) => `${b.name}×${b.times}`).join(' ')}`
   }
@@ -265,6 +235,7 @@ export async function pubgHonorCard(userKey) {
 export async function pubgWeeklyCard(userKey) {
   const pubg = await games.pubg()
   const d = await pubg.weekly(userKey)
+  if (!Number(d.battles)) return { type: 'text', empty: true, text: '本周暂无对局记录，完成对局后再来查看吧。' }
   const icon = await imgData(d.segmentIcon)
   const change = Number(d.ratingChange) || 0
   const winRate = d.battles ? pct(d.wins / d.battles) : '—'
@@ -288,7 +259,6 @@ export async function pubgWeeklyCard(userKey) {
           size: 118,
           big: `${d.battles} 局`,
           lines: d.battles ? [`吃鸡率 <b>${winRate}</b>　前十率 <b>${top10Rate}</b>`] : [],
-          tags: ['/和平战绩', '/枪械熟练度', '/王牌印记']
         }
       ].filter(Boolean),
       stats: [
@@ -301,9 +271,7 @@ export async function pubgWeeklyCard(userKey) {
           label: '场均积分',
           value: change ? `${Number(d.ratingChangeAvg) > 0 ? '+' : ''}${dec(d.ratingChangeAvg, 1)}` : '—'
         }
-      ],
-      note: d.battles ? '' : '本周还没有对局记录。',
-      footer: '/和平周报'
+      ]
     },
     text: `【/和平周报】${d.segmentName} ${d.battles} 局，吃鸡 ${d.wins} 次，K/D ${dec(d.kd, 2)}`
   }

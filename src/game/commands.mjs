@@ -25,25 +25,9 @@ function battleDetailOf(userKey, game, index) {
   return valMatchDetailCard(userKey, index)
 }
 
-function detailPicker() {
-  return {
-    model: {
-      eyebrow: '对局详情 · 选游戏',
-      title: '要看哪一款的对局？',
-      subtitle: '发送「/瓦详细2」查看倒数第二局，末尾数字可替换',
-      accent: '#5b7cfa',
-      theme: 'common',
-      icon: 'folder',
-      sections: [{ kind: 'chips', chips: ['/瓦详细1', '/王者详细1', '/和平详细1'], hot: true }],
-      footer: '/瓦详细1 · /王者详细2 · /和平详细3'
-    },
-    text: '用法：/瓦详细1、/王者详细1、/和平详细1'
-  }
-}
-
 function detailRoute(arg, userKey) {
   const { game, index } = parseDetailArgs(arg)
-  if (!game) return detailPicker()
+  if (!game) return { type: 'text', text: '请选择要查看对局的游戏。' }
   return battleDetailOf(userKey, game, index)
 }
 

@@ -59,15 +59,19 @@ async function deliver(send, payload, signal, context) {
   const uploadSignal = signal
   signal ??= card.lifecycleSignal
   if (signal?.aborted) return false
+  // 原有游戏模型的 text 也供 Expose 使用，只有图文气泡才把正文附在图片上。
   const { model, text } = card
+  const type = card.type ?? (model || card.image ? 'image' : 'text')
+  const caption = type === 'image-text' ? text : ''
+  const fallback = card.fallbackText || text || model?.title || '暂无内容'
   const rows = cardActions(card)
   const platform = context?.Platform
-  let image = card.image
+  let image = type === 'text' ? undefined : card.image
   let plain = platform === 'onebot'
   let markdown
   const qr = card.loginState === 'qr'
   try {
-    if (model) {
+    if (model && type !== 'text') {
       const { html, width, height } = cardHtml(model)
       image = await renderHtmlToPng(html, { width, height, format: model.png ? 'png' : 'jpeg', cache: !qr, signal })
     }
@@ -85,30 +89,30 @@ async function deliver(send, payload, signal, context) {
     if (!signal?.aborted) console.warn('[card] 图片准备失败', error?.name)
   }
 
-  async function submit(format, asText, strategy) {
+  async function submit(format, asText, strategy, body = '', actions = rows) {
     if (signal?.aborted) return
-    const receipts = await send(addActions(format, rows, asText), strategy)
+    const receipts = await send(addActions(format, actions, asText, body), strategy)
     return receipts?.length === 1 ? receipts[0] : undefined
   }
 
   try {
     if (image) {
       let result = markdown
-        ? await submit(markdown, false, 'strict')
-        : await submit(Format.create().addImage(image), plain, platform === 'qq-bot' ? 'strict' : undefined)
+        ? await submit(markdown, false, 'strict', caption)
+        : await submit(Format.create().addImage(image), plain, platform === 'qq-bot' ? 'strict' : undefined, caption)
       if (!rejected(result) || result.code === ResultCode.Ok) return result?.code === ResultCode.Ok
       if (!plain && retryPlain.has(result.media?.reason)) {
-        result = await submit(Format.create().addImage(image), true)
+        result = await submit(Format.create().addImage(image), true, undefined, caption)
         if (!rejected(result) || result.code === ResultCode.Ok) return result?.code === ResultCode.Ok
       }
     }
-    const fallback = qr
-      ? `二维码发送失败，请重新发送「${card.retry || HELP_COMMAND}」。`
-      : text || model?.title || '（空结果）'
-    const result = await submit(Format.create().addText(fallback), plain || qr)
-    if (!plain && !qr && result?.code !== ResultCode.Ok && rejected(result)) {
-      await submit(Format.create().addText(fallback), true)
+    // 图片没发出去时，扫码任务必须结束，即使提示文字已送达。
+    const actions = qr ? [[['重新获取', card.retry || HELP_COMMAND]]] : rows
+    let result = await submit(Format.create(), plain, undefined, fallback, actions)
+    if (!plain && actions.length && result?.code !== ResultCode.Ok && rejected(result)) {
+      result = await submit(Format.create(), true, undefined, fallback, actions)
     }
+    return type === 'text' && result?.code === ResultCode.Ok
   } catch (error) {
     console.warn('[card] 发送失败，未重复发送', error?.name)
   }

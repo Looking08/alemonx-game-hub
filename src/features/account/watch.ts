@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { loginResultCard } from './cards.mjs'
+import { invalidateReplies } from './replies.mjs'
+import { loginResultCard, WATCH_SECONDS } from './cards.mjs'
 
 type Session = { jobId: string; userKey: string; channel: 'qq' | 'wx' }
 type PollResult = {
@@ -23,8 +24,7 @@ interface LoginTask {
   pushCard(target: Target, card: ReturnType<typeof loginResultCard>, signal: AbortSignal): Promise<void>
 }
 
-/** 二维码有效期 3 分钟，这里留 100 秒给用户扫，超时就结束 */
-const WATCH_MS = 100_000
+const WATCH_MS = WATCH_SECONDS * 1000
 const INTERVAL_MS = 1_200
 
 /**
@@ -56,6 +56,7 @@ export async function watchLogin({ engine, store, game, session, target, signal,
 
       if (!current()) return
       if (result.state === 'success') {
+        invalidateReplies(userKey, game)
         store.clearSession(userKey)
         const who = result.account?.nickname || result.account?.userId || ''
         await pushCard(target, loginResultCard(game, 'success', who, { channel, warning: result.warning }), signal)

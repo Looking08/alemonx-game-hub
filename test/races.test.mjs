@@ -224,3 +224,80 @@ test('实际框架派发旧版详情、拒收二维码和登录申请中解绑',
   assert.equal(db.getSession('qq:603'), null)
   assert.equal(polls, 0)
 })
+
+test('换号只取消本人该游戏和账号总览的待发回复，保留其他查询', async () => {
+  const { beginReply } = await import('../lib/features/account/replies.js')
+  const canceled = ['登录状态', '瓦地图', '瓦面板', '无畏详情2', '瓦对局详情', '瓦同场', '对局'].map(key => beginReply(user, key, '瓦 2'))
+  const retained = [beginReply(user, '和平战绩'), beginReply(user, '瓦英雄'), beginReply('qq:else', '瓦地图')]
+  const session = { jobId: 'reply-test', userKey: user, channel: 'qq', game: 'val' }
+  db.saveSession(session)
+  try {
+    await watchLogin({
+      engine: { pollLogin: async () => ({ state: 'success' }) }, store: db, game: 'val', session,
+      target: {}, signal: new AbortController().signal, pushCard: async () => {}
+    })
+    assert.ok(canceled.every(reply => reply.signal.aborted))
+    assert.ok(retained.every(reply => !reply.signal.aborted))
+  } finally {
+    for (const reply of [...canceled, ...retained]) reply.finish()
+  }
+})
+
+test('真实路由拒绝错误登录渠道和损坏二维码，解绑及卸载抑制迟到的查询结果', async t => {
+  const { createTestApp } = await import('alemonjs/testing')
+  const { ResultCode } = await import('alemonjs')
+  const { default: plugin } = await import('../lib/index.js')
+  const app = createTestApp()
+  await app.mount(plugin, undefined, manifest.name)
+  const original = games.kog
+  const sent = []
+  const event = (text, userId) => app.events.groupMessage({ text, userId, platform: 'onebot', botId: 'local', groupId: 'g' })
+  app.actions.on('message.send', ({ payload }) => {
+    sent.push(payload.params.format)
+    return [{ code: ResultCode.Ok, data: { id: 'ok' } }]
+  })
+  let calls = 0
+  let polls = 0
+  let gate, started
+  games.kog = async () => ({
+    async startLogin() {
+      calls++
+      return { session: { game: 'kog' }, qr: 'data:image/png;base64,YWJj' }
+    },
+    async pollLogin() { polls++; return { state: 'expired' } },
+    async matches() { started.resolve(); await gate.promise; return { list: [] } }
+  })
+  t.after(async () => {
+    games.kog = original
+    await app.dispose()
+  })
+  for (const [i, text] of ['/王者登录 不明', '/王者QQ登录 微信', '/王者登录'].entries()) {
+    const result = await app.dispatch(event(text, 'user' + i))
+    assert.deepEqual(result.errors, [])
+    assert.equal(sent.length, 1)
+    const nodes = sent.pop()
+    assert.deepEqual(nodes.map(n => n.type), ['Text'])
+    assert.match(nodes[0].value, /\/营地登录 QQ/)
+    assert.equal(db.getSession('qq:user' + i), null)
+  }
+  assert.equal(calls, 1)
+  assert.equal(polls, 0)
+  const { lifecycle } = await import('../lib/app/lifecycle.js')
+  for (const mode of ['unbind', 'dispose']) {
+    gate = Promise.withResolvers()
+    started = Promise.withResolvers()
+    const task = app.dispatch(event('/王者战绩', mode))
+    await started.promise
+    // 测试宿主要求 dispatch 完成后才能 unmount，先触发插件实际的清理钩子。
+    try {
+      if (mode === 'unbind') await unbindCard('qq:' + mode, 'kog')
+      else await lifecycle.onDispose()
+    } finally {
+      gate.resolve()
+    }
+    const reply = await task
+    assert.deepEqual(reply.errors, [])
+    assert.equal(sent.length, 0, mode)
+  }
+  await app.unmount(manifest.name)
+})

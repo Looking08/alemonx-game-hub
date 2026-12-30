@@ -1,19 +1,10 @@
-import { HELP_COMMAND } from '../game/brand.mjs'
 import { commandText } from '../game/args.mjs'
 
-export function errorCard(title, message, hint) {
-  const commands = hint?.map(commandText) || []
+export function errorCard(title, message, hint = []) {
+  const commands = [...new Set(hint.map(commandText))]
   return {
-    model: {
-      eyebrow: '出错了',
-      title,
-      subtitle: message,
-      accent: '#ff5468',
-      theme: 'common',
-      icon: 'warn',
-      sections: commands.length ? [{ kind: 'chips', chips: commands, hot: true }] : [],
-      footer: HELP_COMMAND
-    },
-    text: [`✗ ${title}：${message}`, commands.join('  ')].filter(Boolean).join('\n')
+    type: 'text',
+    text: [title, message].filter(Boolean).join('：'),
+    ...(commands.length ? { buttons: [commands.slice(0, 2).map(cmd => [cmd.slice(1).split(' ')[0], cmd])] } : {})
   }
 }

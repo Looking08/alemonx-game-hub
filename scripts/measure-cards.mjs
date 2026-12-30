@@ -40,6 +40,10 @@ for (const [name, args] of CASES) {
     console.log(`- ${name} 取数失败：${error.message}`)
     continue
   }
+  if (payload?.type === 'text') {
+    console.log(payload.text)
+    continue
+  }
   const model = payload?.model || payload
   const { html, width, height } = cardHtml(model)
 
