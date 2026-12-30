@@ -1,12 +1,13 @@
+import { setting } from '../runtime/lib/settings.mjs'
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-const root = mkdtempSync(join(tmpdir(), 'game-hub-ui-'))
-process.env.GAME_HUB_RENDER_DIR = root
-process.env.GAME_HUB_STORE = join(root, 'store')
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-wegame-ui-'))
+process.env.ALEMONJS_WEGAME_RENDER_DIR = root
+process.env.ALEMONJS_WEGAME_STORE = join(root, 'store')
 after(() => rmSync(root, { recursive: true, force: true }))
 const { imgData, imgList } = await import('../lib/game/render/assets.js')
 const { cardHtml } = await import('../lib/game/render/card.js')
@@ -14,7 +15,7 @@ const { cardActions } = await import('../lib/game/buttons.js')
 const { games } = await import('../lib/game/hub.js')
 const { heroesCard, pubgBattleDetailCard } = await import('../lib/game/cards.js')
 const { warmRenderer, closeRenderer, renderHtmlToPng } = await import('../lib/game/render/shot.js')
-const chrome = { skip: !process.env.GAME_HUB_TEST_CHROME }
+const chrome = { skip: !setting('TEST_CHROME') }
 
 test('同一素材并发下载合并，损坏缓存可修复，超时返回的列表不被迟到结果修改', async t => {
   const bytes = readFileSync('src/game/render/art/val.webp')
@@ -269,7 +270,7 @@ test('腾讯游戏使用 /腾游帮助，旧入口仍能打开同一菜单，出
     assert.ok(html.includes('/腾游帮助'))
     assert.ok(html.includes('腾讯游戏'))
     assert.ok(current.text.includes('/腾游帮助'))
-    assert.doesNotMatch(html + current.text, /游戏中心|游戏帮助|GAME HUB/)
+    assert.doesNotMatch(html + current.text, /游戏中心|游戏帮助|ALEMONJS WEGAME/)
     for (const prefix of ['/', '#', '＃', '!', '！', '']) {
       for (const name of ['腾游帮助', '游戏帮助']) {
         const key = prefix + name
@@ -297,11 +298,12 @@ test('通用图片和文字兜底使用腾讯游戏，旧指令只在指令位�
     const { html } = cardHtml(model)
     assert.ok(html.includes('腾讯游戏'))
     assert.ok(html.includes('/腾游帮助'))
-    assert.doesNotMatch(html, /游戏中心|游戏帮助|mybot|game[ -]hub/i)
+    assert.doesNotMatch(html, /游戏中心|游戏帮助|alemonjs-wegame/i)
   }
   for (const text of [general.helpText(), general.helloText('昵称'), general.pingText(), general.statusText(), error.text]) {
-    assert.doesNotMatch(text, /游戏中心|游戏帮助|mybot|game[ -]hub/i)
+    assert.doesNotMatch(text, /游戏中心|游戏帮助|alemonjs-wegame/i)
   }
+  assert.match(general.statusText(), /^腾讯游戏运行状态/)
   assert.deepEqual(error.model.sections[0].chips, ['/腾游帮助', '/腾游帮助 王者'])
   assert.equal(commandText('英雄列表 游戏帮助'), '/英雄列表 游戏帮助')
   assert.equal(general.helloModel('游戏帮助').title, 'hello, 游戏帮助')

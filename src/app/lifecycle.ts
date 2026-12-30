@@ -1,3 +1,4 @@
+import { store } from '../infrastructure/engine.mjs'
 import { openRenderer, closeRenderer, warmRenderer } from '../game/render/shot.mjs'
 import { loginJobs } from '../features/account/jobs'
 
@@ -5,7 +6,9 @@ let timer: NodeJS.Timeout | undefined
 let warming: ReturnType<typeof warmRenderer> | undefined
 
 export const lifecycle = {
-  onCreated() {
+  async onCreated() {
+    const db = await store()
+    db.prepareStore()
     openRenderer()
     loginJobs.open()
     clearTimeout(timer)

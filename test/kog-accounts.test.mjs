@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const root = mkdtempSync(join(tmpdir(), 'game-hub-kog-'))
-process.env.GAME_HUB_STORE = root
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-wegame-kog-'))
+process.env.ALEMONJS_WEGAME_STORE = root
 after(() => rmSync(root, { recursive: true, force: true }))
 
 // 保留实际游戏适配器、上游 API 和账号库，只替换进程内的 HTTP 出口。

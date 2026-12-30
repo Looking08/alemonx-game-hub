@@ -6,12 +6,13 @@
  *
  * 第一个参数是 cards.mjs 导出的函数名，后面按顺序当实参传进去。
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const OUT = process.env.GAME_HUB_PREVIEW_DIR || path.join(HERE, '..', 'preview')
+const OUT = setting('PREVIEW_DIR') || path.join(HERE, '..', 'preview')
 fs.mkdirSync(OUT, { recursive: true })
 
 const name = process.argv[2] || 'heroesCard'

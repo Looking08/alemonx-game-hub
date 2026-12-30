@@ -2,10 +2,11 @@
  * 掌瓦接口探针：一次把所有 career 接口打一遍，打印字段结构。
  *
  * 用途：补功能前先看清上游到底给什么，免得照着猜的字段写适配器。
- *   node scripts/probe-val.mjs            # 从 GAME_HUB_USER 读取账号
+ *   node scripts/probe-val.mjs            # 从 ALEMONJS_WEGAME_USER 读取账号
  *   node scripts/probe-val.mjs qq:12345   # 指定用户
  *   node scripts/probe-val.mjs qq:12345 gun  # 只探某一条
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import { getAccount } from '../runtime/lib/store.mjs'
 
 const MVAL = 'https://app.mval.qq.com'
@@ -16,8 +17,8 @@ const UA =
   'Chrome/101.0.4951.61 Mobile Safari/537.36'
 const APPID = 'wxcbb49f1f39656c2a'
 
-const userKey = process.argv[2] || process.env.GAME_HUB_USER
-if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 GAME_HUB_USER')
+const userKey = process.argv[2] || setting('USER')
+if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 ALEMONJS_WEGAME_USER')
 const only = process.argv[3] || ''
 
 const account = getAccount('val', userKey)

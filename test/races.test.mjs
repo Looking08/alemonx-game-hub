@@ -1,12 +1,14 @@
+import { setting } from '../runtime/lib/settings.mjs'
+import manifest from '../package.json' with { type: 'json' }
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const root = mkdtempSync(join(tmpdir(), 'game-hub-races-'))
-process.env.GAME_HUB_STORE = join(root, 'store')
-process.env.GAME_HUB_RENDER_DIR = join(root, 'render')
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-wegame-races-'))
+process.env.ALEMONJS_WEGAME_STORE = join(root, 'store')
+process.env.ALEMONJS_WEGAME_RENDER_DIR = join(root, 'render')
 after(() => rmSync(root, { recursive: true, force: true }))
 
 // fetch 兼容层在导入时保存全局函数。这个独立测试进程只使用本地响应。
@@ -101,9 +103,9 @@ test('旧版详情指令保留游戏和局号', async () => {
   assert.deepEqual(parseDetailArgs(arg), { game: 'val', index: '2' })
 })
 
-test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏览器', { skip: !process.env.GAME_HUB_TEST_CHROME }, async () => {
+test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏览器', { skip: !setting('TEST_CHROME') }, async () => {
   const { openRenderer, closeRenderer, warmRenderer, renderHtmlToPng } = await import('../lib/game/render/shot.js')
-  const render = () => renderHtmlToPng('<b>game hub</b>', { width: 200, height: 100 })
+  const render = () => renderHtmlToPng('<b>alemonjs-wegame</b>', { width: 200, height: 100 })
   const controller = new AbortController()
   const warm = warmRenderer()
   const queued = renderHtmlToPng('old qr', {width: 200, height: 100, signal: controller.signal})
@@ -128,7 +130,7 @@ test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏�
   }
 })
 
-test('JSXP 卡死时隔离旧实例，迟到结果不写缓存，下一张能正常出图', { skip: !process.env.GAME_HUB_TEST_CHROME }, async t => {
+test('JSXP 卡死时隔离旧实例，迟到结果不写缓存，下一张能正常出图', { skip: !setting('TEST_CHROME') }, async t => {
   const { Playwright } = await import('jsxp')
   const { openRenderer, closeRenderer, renderHtmlToPng, warmRenderer } = await import('../lib/game/render/shot.js')
   openRenderer()
@@ -145,7 +147,7 @@ test('JSXP 卡死时隔离旧实例，迟到结果不写缓存，下一张能正
   assert.notEqual(await warmRenderer(), old)
 })
 
-test('实际框架派发旧版详情、拒收二维码和登录申请中解绑', { skip: !process.env.GAME_HUB_TEST_CHROME }, async (t) => {
+test('实际框架派发旧版详情、拒收二维码和登录申请中解绑', { skip: !setting('TEST_CHROME') }, async (t) => {
   const { createTestApp } = await import('alemonjs/testing')
   const { ResultCode } = await import('alemonjs')
   const { default: plugin } = await import('../lib/index.js')
@@ -168,11 +170,11 @@ test('实际框架派发旧版详情、拒收二维码和登录申请中解绑',
   let reject = false
   app.actions.on('message.send', () => [{ code: reject ? ResultCode.Fail : ResultCode.Ok, data: { id: 'test' } }])
   t.after(async () => {
-    await app.unmount('mybot')
+    await app.unmount(manifest.name)
     await app.dispose()
     Object.assign(games, original)
   })
-  await app.mount(plugin, undefined, 'mybot')
+  await app.mount(plugin, undefined, manifest.name)
   games.val = async () => ({
     async matchDetail(key, index) {
       requests.push([key, index])

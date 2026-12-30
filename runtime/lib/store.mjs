@@ -1,18 +1,21 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { storagePaths } from './settings.mjs'
+import { migrateStore } from './migrate.mjs'
 
-// 账号和扫码会话独立于编译产物及游戏静态数据，重新构建不会清空。
-export const storeDir = process.env.GAME_HUB_STORE
-  ? path.resolve(process.env.GAME_HUB_STORE)
-  : fileURLToPath(new URL('../../data/game-hub', import.meta.url))
+const paths = storagePaths(new URL('../../data/', import.meta.url))
+export const { storeDir } = paths
+let prepared = false
+
+export function prepareStore() {
+  if (prepared) return
+  migrateStore(paths)
+  prepared = true
+}
 
 function ensure() {
-  try {
-    fs.mkdirSync(storeDir, { recursive: true, mode: 0o700 })
-  } catch {
-    // 目录已存在或无权限，交给后续读写报错
-  }
+  prepareStore()
+  fs.mkdirSync(storeDir, { recursive: true, mode: 0o700 })
 }
 
 function file(name) {
@@ -38,6 +41,7 @@ export function writeJson(name, value) {
 }
 
 export function removeFile(name) {
+  prepareStore()
   try {
     fs.unlinkSync(file(name))
   } catch {

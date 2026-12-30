@@ -1,11 +1,12 @@
+import { APP_NAME } from '../../runtime/lib/settings.mjs'
 import { DISPLAY_NAME, HELP_COMMAND } from '../game/brand.mjs'
 /**
- * game-hub 的 Expose 提供者：把三款游戏的查询能力注册成结构化动作，
+ * alemonjs-wegame 的 Expose 提供者：把三款游戏的查询能力注册成结构化动作，
  * 供同一运行实例里的其他插件 / AI 调用（类似 MCP 工具）。
  *
- * 消费示例（在另一个插件里）：
+ * 从本仓库启动时主应用名为 main，按包加载时改用 alemonjs-wegame。
  *   const client = Expose.create()
- *   const result = await client.call('game-hub', 'mybot', 'kog_profile', {}, { timeoutMs: 15000 })
+ *   const result = await client.call('alemonjs-wegame', 'main', 'kog_profile', {}, { timeoutMs: 15000 })
  *   if (result.ok) { /* result.data = { status, text, data } *\/ }
  *
  * 设计约定：
@@ -155,8 +156,8 @@ const unbind = query(
 
 /* ---------------- 提供者 ---------------- */
 
-export const gameHubExpose = Expose.create().provide({
-  name: 'game-hub',
+export const wegameExpose = Expose.create().provide({
+  name: APP_NAME,
   displayName: DISPLAY_NAME,
   entryCommand: HELP_COMMAND,
   version: '1.0.0',
@@ -188,4 +189,4 @@ export const gameHubExpose = Expose.create().provide({
   }
 })
 
-export default gameHubExpose
+export default wegameExpose

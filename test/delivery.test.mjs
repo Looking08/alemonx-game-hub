@@ -1,3 +1,5 @@
+import { setting } from '../runtime/lib/settings.mjs'
+import manifest from '../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import test, { after } from 'node:test'
 import { mkdtempSync, rmSync, readdirSync } from 'node:fs'
@@ -7,9 +9,9 @@ import { createBackgroundRunner, createResult, ResultCode, getConfig, useMessage
 import { createTestApp } from 'alemonjs/testing'
 import { GROUP_AT_MESSAGE_CREATE, C2C_MESSAGE_CREATE } from '../node_modules/@alemonjs/qq-bot/lib/sends.js'
 
-const root = mkdtempSync(join(tmpdir(), 'hub-delivery-'))
-process.env.GAME_HUB_STORE = join(root, 'store')
-process.env.GAME_HUB_RENDER_DIR = join(root, 'render')
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-wegame-delivery-'))
+process.env.ALEMONJS_WEGAME_STORE = join(root, 'store')
+process.env.ALEMONJS_WEGAME_RENDER_DIR = join(root, 'render')
 const { default: plugin } = await import('../lib/index.js')
 const { loginQrCard } = await import('../lib/game/cards.js')
 const { cardActions } = await import('../lib/game/buttons.js')
@@ -75,9 +77,9 @@ const ok = data => [createResult(ResultCode.Ok, 'test', data)]
 
 test('QQ 群聊和私聊最终请求同条包含图片和键盘，明确拒绝时回退，超时不重发', async t => {
   const app = createTestApp()
-  await app.mount(plugin, undefined, 'mybot')
+  await app.mount(plugin, undefined, manifest.name)
   t.after(async () => {
-    await app.unmount('mybot')
+    await app.unmount(manifest.name)
     await app.dispose()
   })
   let mode
@@ -181,7 +183,7 @@ test('QQ 群聊和私聊最终请求同条包含图片和键盘，明确拒绝�
 test(
   'QQ 二维码仅用会话附件，上传期间取消后不再发送，二维码不写缓存',
   {
-    skip: !process.env.GAME_HUB_TEST_CHROME
+    skip: !setting('TEST_CHROME')
   },
   async t => {
     const app = createTestApp({ timeoutMs: 80000 })

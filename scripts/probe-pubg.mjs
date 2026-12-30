@@ -2,6 +2,7 @@
  * 和平营地接口探针：把候选接口一次打一遍，看哪些能用、字段长什么样。
  *   node scripts/probe-pubg.mjs [userKey] [only]
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import { getAccount } from '../runtime/lib/store.mjs'
 
 const BASE = 'https://formal.api.gp.qq.com'
@@ -11,8 +12,8 @@ const HEADERS = {
 }
 const COMMON = { roleId: '0', count: '5', gameId: '20004', cGameId: '20004', cCurrentGameId: '20004' }
 
-const userKey = process.argv[2] || process.env.GAME_HUB_USER
-if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 GAME_HUB_USER')
+const userKey = process.argv[2] || setting('USER')
+if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 ALEMONJS_WEGAME_USER')
 const only = process.argv[3] || ''
 
 const a = getAccount('pubg', userKey)

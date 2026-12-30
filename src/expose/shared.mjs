@@ -4,11 +4,12 @@
  * 参考 alemonjs-roco（洛克王国插件）的模式：
  *  - 身份来自「当前正在处理的消息事件」：谁触发了调用链，就查谁的账号，
  *    没有 callerApp / 消息身份的调用一律拒绝（防越权代查）；
- *  - 配置开关写在 alemon.config.yaml 的 game-hub.expose 下（默认开启）；
+ *  - 配置开关写在 alemon.config.yaml 的 alemonjs-wegame.expose 下（默认开启）；
  *  - query() 返回 { status, text, data }，data 是卡片模型的 JSON 字符串
  *    （模型字段随卡片种类变化，用字符串承载契约最诚实，消费方自行 JSON.parse）。
  */
 import { Expose, ExposeError, getCurrentEvent, getConfigValue } from 'alemonjs'
+import { APP_NAME, LEGACY_NAME } from '../../runtime/lib/settings.mjs'
 import { userKeyOf } from '../game/hub.mjs'
 
 /* ---------------- schema 小工具（框架只支持 JSON Schema 子集） ---------------- */
@@ -35,31 +36,33 @@ export const textOutput = obj(
 
 /**
  * 读 alemon.config.yaml：
- *   game-hub:
+ *   alemonjs-wegame:
  *     expose:
  *       enabled: true          # 总开关，默认 true
- *       allowed_callers: []    # 允许的调用方插件名（callerApp），留空/缺省 = 不限
+ *       allowed_callers: []    # 允许的调用方插件名（callerApp），缺省不限，空数组拒绝全部
  */
 function exposeConfig() {
-  const root = safe(() => getConfigValue()) || {}
-  const conf = root['game-hub']?.expose
-  if (conf !== undefined && (conf === null || typeof conf !== 'object' || Array.isArray(conf))) {
-    throw new ExposeError('FORBIDDEN', 'game-hub.expose 配置格式不正确（应为对象）')
+  const root = getConfigValue()
+  // 升级时不能因配置段改名而丢失旧的禁用开关或调用方白名单。
+  const fields = Object.create(null)
+  for (const key of [LEGACY_NAME, APP_NAME]) {
+    const section = root[key]?.expose
+    if (section === undefined) continue
+    if (!section || typeof section !== 'object' || Array.isArray(section)) {
+      throw new ExposeError('FORBIDDEN', 'alemonjs-wegame.expose 配置格式不正确（应为对象）')
+    }
+    if (Object.hasOwn(section, 'enabled')) fields.enabled = section.enabled
+    if (Object.hasOwn(section, 'allowed_callers')) fields.allowed_callers = section.allowed_callers
   }
-  const enabled = conf?.enabled !== false
-  const allowed = conf?.allowed_callers
+  if (fields.enabled !== undefined && typeof fields.enabled !== 'boolean') {
+    throw new ExposeError('FORBIDDEN', 'alemonjs-wegame.expose.enabled 应为布尔值')
+  }
+  const enabled = fields.enabled !== false
+  const allowed = fields.allowed_callers
   if (allowed !== undefined && !(Array.isArray(allowed) && allowed.every(v => typeof v === 'string' && v.trim() && v.trim() === v))) {
-    throw new ExposeError('FORBIDDEN', 'game-hub.expose.allowed_callers 应为非空字符串数组')
+    throw new ExposeError('FORBIDDEN', 'alemonjs-wegame.expose.allowed_callers 应为非空字符串数组')
   }
   return { enabled, allowed }
-}
-
-const safe = fn => {
-  try {
-    return fn()
-  } catch {
-    return undefined
-  }
 }
 
 /**
@@ -69,10 +72,10 @@ const safe = fn => {
  */
 export function currentUser(context) {
   const { enabled, allowed } = exposeConfig()
-  if (!enabled) throw new ExposeError('FORBIDDEN', 'game-hub 的 expose 能力已被配置关闭')
-  if (allowed && !context.callerApp) throw new ExposeError('FORBIDDEN', '本动作不允许无插件身份的调用')
+  if (!enabled) throw new ExposeError('FORBIDDEN', 'alemonjs-wegame 的 expose 能力已被配置关闭')
+  if (typeof context?.callerApp !== 'string' || !context.callerApp.trim()) throw new ExposeError('FORBIDDEN', '本动作不允许无插件身份的调用')
   if (allowed && !allowed.includes(context.callerApp)) {
-    throw new ExposeError('FORBIDDEN', `调用方 ${context.callerApp} 不在 game-hub.expose.allowed_callers 白名单内`)
+    throw new ExposeError('FORBIDDEN', `调用方 ${context.callerApp} 不在 alemonjs-wegame.expose.allowed_callers 白名单内`)
   }
   const event = getCurrentEvent()
   if (

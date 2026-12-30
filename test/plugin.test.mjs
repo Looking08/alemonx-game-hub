@@ -1,3 +1,5 @@
+import { setting } from '../runtime/lib/settings.mjs'
+import manifest from '../package.json' with { type: 'json' }
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -6,9 +8,9 @@ import { join } from 'node:path'
 import { createTestApp } from 'alemonjs/testing'
 import { Expose, ResultCode } from 'alemonjs'
 
-const root = mkdtempSync(join(tmpdir(), 'game-hub-test-'))
-process.env.GAME_HUB_STORE = join(root, 'store')
-process.env.GAME_HUB_RENDER_DIR = join(root, 'render')
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-wegame-test-'))
+process.env.ALEMONJS_WEGAME_STORE = join(root, 'store')
+process.env.ALEMONJS_WEGAME_RENDER_DIR = join(root, 'render')
 after(() => rmSync(root, { recursive: true, force: true }))
 
 const { default: plugin } = await import('../lib/index.js')
@@ -52,14 +54,28 @@ test('原引擎和指令别名均可加载', async () => {
   assert.deepEqual(targetOf({ UserId: '42' }), { scope: 'c2c', targetId: '42' })
 })
 
+test('从机器人根目录启动时，其他插件可通过 main 调用腾讯游戏', async t => {
+  const app = createTestApp()
+  t.after(async () => {
+    await app.unmount()
+    await app.dispose()
+  })
+  await app.mount(plugin)
+  const event = app.events.privateMessage({ platform: 'onebot', botId: 'local', userId: '42', text: '/腾游帮助' })
+  const result = await app.invoke(event, () => Expose.create().call('alemonjs-wegame', 'main', 'get_help', {}), 'caller')
+  assert.deepEqual(result.errors, [])
+  assert.ok(result.value.ok, result.value.error?.message)
+  assert.match(result.value.data.text, /腾讯游戏.*\/腾游帮助/)
+})
+
 test('真实 AlemonJS 路由、菜单图片、跨插件状态与本人解绑', async (t) => {
   const app = createTestApp()
   app.actions.on('message.send', () => [{ code: ResultCode.Ok, data: { id: 'receipt' } }])
   t.after(async () => {
-    await app.unmount('mybot')
+    await app.unmount(manifest.name)
     await app.dispose()
   })
-  await app.mount(plugin, undefined, 'mybot')
+  await app.mount(plugin, undefined, manifest.name)
   const event = (text, id, privateChat = false) =>
     (privateChat ? app.events.privateMessage : app.events.groupMessage)(
       {},
@@ -91,7 +107,8 @@ test('真实 AlemonJS 路由、菜单图片、跨插件状态与本人解绑', a
     )
   }
   const [provider] = plugin.callback.register().expose.getConfigs()
-  assert.equal(provider.name, 'game-hub')
+  assert.equal(manifest.name, 'alemonjs-wegame')
+  assert.equal(provider.name, 'alemonjs-wegame')
   assert.equal(provider.displayName, '腾讯游戏')
   assert.equal(provider.entryCommand, '/腾游帮助')
   assert.equal(Object.keys(provider.actions).length, 22)
@@ -101,7 +118,7 @@ test('真实 AlemonJS 路由、菜单图片、跨插件状态与本人解绑', a
   const call = async (action, input = {}) => {
     const result = await app.invoke(
       event(action, '42'),
-      () => Expose.create().call('game-hub', 'mybot', action, input),
+      () => Expose.create().call('alemonjs-wegame', manifest.name, action, input),
       'caller'
     )
     assert.deepEqual(result.errors, [])
@@ -184,18 +201,18 @@ test('扫码成功推送，过期任务不得清理或通知新会话', async ()
   assert.match(push[0][1], /成功/)
 })
 
-test('三游戏双通道登录，二维码回复和独立后台推送', { skip: !process.env.GAME_HUB_TEST_CHROME }, async (t) => {
+test('三游戏双通道登录，二维码回复和独立后台推送', { skip: !setting('TEST_CHROME') }, async (t) => {
   const app = createTestApp({ timeoutMs: 80000 })
   const original = { ...games }
   t.after(async () => {
-    await app.unmount('mybot')
+    await app.unmount(manifest.name)
     await app.dispose()
     Object.assign(games, original)
   })
   for (const action of ['message.send', 'message.send.channel', 'message.send.user']) {
     app.actions.on(action, () => [{ code: ResultCode.Ok, data: { id: 'receipt' } }])
   }
-  await app.mount(plugin, undefined, 'mybot')
+  await app.mount(plugin, undefined, manifest.name)
   const cases = [
     ['kog', '/王者登录', 'wx'],
     ['kog', '#王者QQ登录', 'qq'],
@@ -304,7 +321,7 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
     const arg = key === '解绑' ? '' : key === '对局' ? '瓦 1' : '1'
     const card = await resolveHandler(key, arg)(arg, owner)
     assert.ok(card.image || (card.model && card.text), key)
-    assert.doesNotMatch(card.text, /游戏中心|游戏帮助|mybot|game[ -]hub/i, key)
+    assert.doesNotMatch(card.text, /游戏中心|游戏帮助|alemonjs-wegame/i, key)
     if (card.model) {
       const footer = cardHtml(card.model).html.match(/<footer>(.*?)<\/footer>/s)?.[1] || ''
       assert.match(footer, /腾讯游戏/, key)
@@ -316,12 +333,12 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
     ['kog', 'battleDetail', owner, '3'],
     ['pubg', 'battleDetail', owner, '1']
   ])
-  if (!process.env.GAME_HUB_TEST_CHROME) return
+  if (!setting('TEST_CHROME')) return
   // 使用同一组引擎替身，继续走路由、JSXP 和真实消息构造，避免只检查到卡片模型。
   const app = createTestApp({ timeoutMs: 80000 })
-  await app.mount(plugin, undefined, 'mybot')
+  await app.mount(plugin, undefined, manifest.name)
   t.after(async () => {
-    await app.unmount('mybot')
+    await app.unmount(manifest.name)
     await app.dispose()
   })
   app.actions.on('media.resource.capabilities', () => [{
@@ -355,4 +372,41 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
       }
     }
   }
+})
+
+test('Expose 按调用方应用名授权，卸载后旧提供者不可用', async t => {
+  const app = createTestApp()
+  t.after(() => app.dispose())
+  await app.mount(plugin, undefined, manifest.name)
+  const event = app.events.privateMessage({ platform: 'onebot', botId: 'local', userId: '203', text: '/腾游帮助' })
+  const query = async caller => {
+    const result = await app.invoke(event, () => Expose.create().call('alemonjs-wegame', manifest.name, 'get_status', {}), caller)
+    assert.deepEqual(result.errors, [])
+    return result.value
+  }
+  const { currentUser } = await import('../lib/expose/shared.js')
+  const anonymous = await app.invoke(event, () => {
+    assert.throws(() => currentUser({}), /无插件身份/)
+  }, 'consumer')
+  assert.deepEqual(anonymous.errors, [])
+  const { LEGACY_NAME } = await import('../runtime/lib/settings.mjs')
+  app.configure({ [LEGACY_NAME]: { expose: { enabled: false } } })
+  assert.equal((await query('consumer')).error.code, 'FORBIDDEN')
+  app.configure({
+    [LEGACY_NAME]: { expose: { allowed_callers: ['consumer'] } },
+    'alemonjs-wegame': { expose: { enabled: true } }
+  })
+  assert.equal((await query('other')).error.code, 'FORBIDDEN')
+  assert.equal((await query('consumer')).ok, true)
+  app.configure({ 'alemonjs-wegame': { expose: { allowed_callers: ['consumer'] } } })
+  assert.equal((await query('consumer')).ok, true)
+  assert.equal((await query(manifest.name)).error.code, 'FORBIDDEN')
+  app.configure({ 'alemonjs-wegame': { expose: { allowed_callers: [] } } })
+  assert.equal((await query('consumer')).error.code, 'FORBIDDEN')
+  app.configure({})
+  await app.unmount(manifest.name)
+  assert.equal((await query('consumer')).ok, false)
+  await app.mount(plugin, undefined, manifest.name)
+  assert.equal((await query('consumer')).ok, true)
+  await app.unmount(manifest.name)
 })

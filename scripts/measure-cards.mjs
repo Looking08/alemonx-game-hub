@@ -5,12 +5,13 @@
  *
  *   node scripts/measure-cards.mjs qq:12345
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import { warmRenderer, closeRenderer } from '../src/game/render/shot.mjs'
 import { cardHtml } from '../src/game/render/card.mjs'
 import * as cards from '../src/game/cards.mjs'
 
-const userKey = process.argv[2] || process.env.GAME_HUB_USER
-if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 GAME_HUB_USER')
+const userKey = process.argv[2] || setting('USER')
+if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 ALEMONJS_WEGAME_USER')
 
 const CASES = [
   ['valPanelCard', [userKey]],

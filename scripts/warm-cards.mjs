@@ -5,6 +5,7 @@
  * 预渲染把 html 哈希对应的 PNG 落到 render/cache/，运行时命中就是几毫秒。
  * 公共卡片（英雄列表、瓦地图、瓦英雄、帮助、错误提示）所有人共用同一份缓存。
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as cards from '../src/game/cards.mjs'
@@ -12,8 +13,8 @@ import { cardHtml } from '../src/game/render/card.mjs'
 import { renderHtmlToPng, closeRenderer } from '../src/game/render/shot.mjs'
 import { helpModel, pingModel, helloModel, statusModel } from '../src/game/cards-response.mjs'
 
-const userKey = process.argv[2] || process.env.GAME_HUB_USER
-const OUT = process.env.GAME_HUB_PREVIEW_DIR || fileURLToPath(new URL('../preview/warm', import.meta.url))
+const userKey = process.argv[2] || setting('USER')
+const OUT = setting('PREVIEW_DIR') || fileURLToPath(new URL('../preview/warm', import.meta.url))
 fs.mkdirSync(OUT, { recursive: true })
 
 const tasks = [

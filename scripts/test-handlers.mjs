@@ -2,10 +2,11 @@
  * 指令分发层的真实接口自测：直接调 query.mjs 的 handler，确认每个指令都能拿到卡片模型。
  *   node scripts/test-handlers.mjs qq:12345
  */
+import { setting } from '../runtime/lib/settings.mjs'
 import { handlers, parseDetailKey, resolveHandler } from '../src/game/query.mjs'
 
-const userKey = process.argv[2] || process.env.GAME_HUB_USER
-if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 GAME_HUB_USER')
+const userKey = process.argv[2] || setting('USER')
+if (!userKey) throw new Error('请传入测试账号，例如 qq:12345，或设置 ALEMONJS_WEGAME_USER')
 
 const ARGS = {
   英雄列表: '猴',
