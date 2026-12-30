@@ -1,0 +1,23 @@
+import { openRenderer, closeRenderer, warmRenderer } from '../game/render/shot.mjs'
+import { loginJobs } from '../features/account/jobs'
+
+let timer: NodeJS.Timeout | undefined
+let warming: ReturnType<typeof warmRenderer> | undefined
+
+export const lifecycle = {
+  onCreated() {
+    openRenderer()
+    loginJobs.open()
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      warming = warmRenderer()
+    }, 2000)
+    timer.unref()
+  },
+  async onDispose() {
+    clearTimeout(timer)
+    const stopping = Promise.all([loginJobs.close(), warming, closeRenderer()])
+    warming = undefined
+    await stopping
+  }
+}
