@@ -8,6 +8,7 @@
  * 代价是 HTML 变大，但缓存命中后只是本地读文件 + 编码，几十毫秒。
  * 图片本身在卡片里占的像素很少，输出图（JPEG）体积不受影响。
  */
+import { materialImage, valSource } from '../../features/materials/store.mjs'
 import { imageMime, writeImage } from './image.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -52,10 +53,15 @@ async function download(url) {
 }
 
 /** 单张：命中缓存直接读，否则下载后落盘。失败返回空串（卡片里不显示这张图） */
-export async function imgData(url) {
+function localData(url) {
   if (!url || typeof url !== 'string') return ''
   if (url.startsWith('data:')) return url
-  if (url.startsWith('local:')) return encode(readCached(url.slice(6)))
+  const managed = materialImage(url)
+  if (managed) return encode(managed)
+  if (url.startsWith('local:')) {
+    const src = encode(readCached(url.slice(6)))
+    if (src || !valSource(url)) return src
+  }
 
   // 官网的 .jpg 地址也会返回 PNG，按本地实际格式读取。新英雄仍可从官网补图。
   const hero = /^https:\/\/game\.gtimg\.cn\/images\/yxzj\/img201606\/heroimg\/(\d+)\/\1\.jpg$/.exec(url)
@@ -67,12 +73,16 @@ export async function imgData(url) {
   }
 
   const key = createHash('sha1').update(url).digest('hex').slice(0, 20)
-  if (pending.has(key)) return pending.get(key)
   const file = path.join(ASSET_DIR, key)
   const cached = readCached(file)
   const hit = cached?.length === PLACEHOLDER_BYTES ? '' : encode(cached)
   if (hit) return hit
 
+  return { url, file, key }
+}
+
+function remoteData({ url, file, key }) {
+  if (pending.has(key)) return pending.get(key)
   const failedAt = failed.get(key)
   if (failedAt && Date.now() - failedAt < FAIL_TTL) return ''
   const task = loadRemote(url, file, key).finally(() => pending.delete(key))
@@ -80,10 +90,16 @@ export async function imgData(url) {
   return task
 }
 
+export async function imgData(url) {
+  const hit = localData(url)
+  return typeof hit === 'string' ? hit : remoteData(hit)
+}
+
 async function loadRemote(url, file, key) {
+  const primary = valSource(url) || url
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const buffer = await download(url)
+      const buffer = await download(attempt && !url.startsWith('local:') ? url : primary)
       try {
         fs.mkdirSync(ASSET_DIR, { recursive: true })
         writeImage(file, buffer)
@@ -105,19 +121,31 @@ async function loadRemote(url, file, key) {
 export async function imgList(urls, { concurrency = 4, timeout = 13000 } = {}) {
   const list = urls || []
   const out = new Array(list.length).fill('')
+  // 网络超时只影响缺图项，即使前几张全都超时也要显示后面的已安装图片。
+  const jobs = new Map()
+  list.forEach((url, i) => {
+    const hit = localData(url)
+    if (typeof hit === 'string') out[i] = hit
+    else {
+      if (!jobs.has(hit.key)) jobs.set(hit.key, { hit, indices: [] })
+      jobs.get(hit.key).indices.push(i)
+    }
+  })
+  if (!jobs.size) return out
+  const queue = [...jobs.values()]
   let cursor = 0
   let done = false
   let timer
   const worker = async () => {
-    while (!done && cursor < list.length) {
-      const i = cursor++
-      const result = await imgData(list[i])
-      if (!done) out[i] = result
+    while (!done && cursor < queue.length) {
+      const { indices, hit } = queue[cursor++]
+      const result = await remoteData(hit)
+      if (!done) for (const i of indices) out[i] = result
     }
   }
   try {
     await Promise.race([
-      Promise.all(Array.from({ length: Math.min(concurrency, list.length) }, worker)),
+      Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker)),
       new Promise(resolve => {
         timer = setTimeout(resolve, timeout)
       })

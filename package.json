@@ -36,6 +36,7 @@
     "lib",
     "runtime",
     "THIRD-PARTY-NOTICES.md",
+    "!lib/game/render/art/heroes",
     "!lib/game/render/cache",
     "!lib/game/render/assets"
   ],

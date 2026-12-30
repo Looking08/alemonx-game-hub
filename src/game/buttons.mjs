@@ -42,7 +42,8 @@ const home = [shortcuts('王者帮助', '和平帮助', '瓦帮助'), shortcuts(
 const detailKeys = ['王者对局详情', '和平战绩详情', '瓦对局详情', '瓦同场']
 
 // 只从已知指令和局号生成动作，不把用户输入、登录信息或解绑操作写进键盘。
-export function cardActions({ key = '', arg = '', model, loginRequired, loginState, match, failed, game } = {}) {
+export function cardActions({ key = '', arg = '', model, loginRequired, loginState, match, failed, game, materialButtons } = {}) {
+  if (materialButtons) return materialButtons
   key = commandName(key)
   if (key === LEGACY_HELP_KEY) key = HELP_KEY
   const legacy = ['对局详情', '对局详细', '对局'].includes(key)

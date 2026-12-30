@@ -1,3 +1,4 @@
+import { openMaterials, closeMaterials } from '../features/materials/store.mjs'
 import { store } from '../infrastructure/engine.mjs'
 import { openRenderer, closeRenderer, warmRenderer } from '../game/render/shot.mjs'
 import { loginJobs } from '../features/account/jobs'
@@ -9,6 +10,7 @@ export const lifecycle = {
   async onCreated() {
     const db = await store()
     db.prepareStore()
+    openMaterials()
     openRenderer()
     loginJobs.open()
     clearTimeout(timer)
@@ -19,7 +21,7 @@ export const lifecycle = {
   },
   async onDispose() {
     clearTimeout(timer)
-    const stopping = Promise.all([loginJobs.close(), warming, closeRenderer()])
+    const stopping = Promise.all([closeMaterials(), loginJobs.close(), warming, closeRenderer()])
     warming = undefined
     await stopping
   }

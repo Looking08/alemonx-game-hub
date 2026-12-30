@@ -95,6 +95,7 @@ export const COMMON = {
   title: '账号与通用',
   items: [
     { cmd: HELP_KEY, desc: '这张菜单' },
+    { cmd: '腾游素材', desc: '主人管理游戏素材' },
     { cmd: '登录状态', desc: '看自己三个游戏登了哪些、走的哪个渠道' },
     { cmd: '解绑 王者', desc: '删掉自己名下的凭证' }
   ]

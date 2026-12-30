@@ -1,3 +1,4 @@
+import { commands as materialCommands } from './features/materials/card.mjs'
 import { Router } from 'alemonjs'
 import { LOGIN_ALIAS } from './game/hub.mjs'
 import { COMMAND_PREFIXES } from './game/args.mjs'
@@ -22,6 +23,9 @@ appGroup.use('ping', () => import('./response/ping.js'))
 appGroup.use('hello', () => import('./response/hello.js'))
 appGroup.use('状态', () => import('./response/status.js'))
 
+for (const name of materialCommands) {
+  appGroup.use(name, () => import('./response/materials.mjs'))
+}
 for (const name of Object.keys(LOGIN_ALIAS)) {
   appGroup.use(name, () => import('./game/login.mjs'))
 }

@@ -55,6 +55,9 @@ async function prepareQQ(buffer, context, qr, signal) {
 // 当前回复和后台结果使用同一条消息。超时、未知回执不能重发，以免用户收到重复卡片。
 async function deliver(send, payload, signal, context) {
   const card = (await payload) || {}
+  // 生命周期只取消渲染与发送，登录任务的 signal 才需要提前上传附件。
+  const uploadSignal = signal
+  signal ??= card.lifecycleSignal
   if (signal?.aborted) return false
   const { model, text } = card
   const rows = cardActions(card)
@@ -71,7 +74,7 @@ async function deliver(send, payload, signal, context) {
     if (signal?.aborted) return false
     if (!Buffer.isBuffer(image) || !image.length) image = undefined
     if (image && platform === 'qq-bot') {
-      const prepared = await prepareQQ(image, context, qr, signal)
+      const prepared = await prepareQQ(image, context, qr, uploadSignal)
       if (signal?.aborted) return false
       image = prepared.image
       plain = prepared.plain

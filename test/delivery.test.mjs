@@ -165,6 +165,21 @@ test('QQ 群聊和私聊最终请求同条包含图片和键盘，明确拒绝�
       }
     }
     mode = 'native'
+    if (setting('TEST_CHROME')) {
+      await app.clock.advance(1100)
+      const materialEvent = app.events[factory]({
+        platform: 'qq-bot', botId: 'local', userId: 'owner', groupId: 'g',
+        text: factory === 'groupMessage' ? '/腾游素材 王者' : '#腾游检查素材 王者'
+      }, { IsMaster: true })
+      const reply = await app.dispatch(materialEvent)
+      assert.deepEqual(reply.errors, [])
+      assert.equal(requests.length, 1)
+      const body = requests.pop()
+      assert.equal(body.media?.file_info, 'image')
+      const buttons = body.keyboard.content.rows.flatMap(row => row.buttons.map(b => b.action.data))
+      assert.ok(buttons.includes('/腾游安装素材 王者'))
+      assert.ok(buttons.includes('/腾游卸载素材 王者'))
+    }
     const group = factory === 'groupMessage'
     const event = app.events[factory]({ platform: 'qq-bot', botId: 'local', userId: 'u', groupId: 'g' })
     const result = await app.runHandler(async () => {
