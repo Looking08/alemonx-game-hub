@@ -4,7 +4,7 @@
     "jsxp": "^1.4.0"
   },
   "description": "腾讯游戏",
-  "name": "mybot",
+  "name": "alemonjs-wegame",
   "scripts": {
     "app": "yarn start",
     "dev": "node --import tsx app.ts",
@@ -17,7 +17,7 @@
     "prestart": "yarn build"
   },
   "type": "module",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "main": "lib/index.js",
   "files": [
     "lib",
@@ -29,5 +29,5 @@
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "b0002488f155814ff8791561f40a701bcba430e1"
+  "gitHead": "53a2bd08df1fe8b65d421f2c1c59b9fc3f697bc0"
 }

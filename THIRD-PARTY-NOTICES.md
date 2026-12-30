@@ -1,6 +1,6 @@
 # 第三方代码与许可证
 
-本项目（`game-hub`）自身代码以 [MIT](./LICENSE) 授权。下面列出被复制进
+本项目（`alemonjs-wegame`）自身代码以 [MIT](./LICENSE) 授权。下面列出被复制进
 `runtime/vendor/` 的上游代码，以及各自的授权与改动说明。分发时这些文件与其
 `LICENSE` 必须一并保留。
 

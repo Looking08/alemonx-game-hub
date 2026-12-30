@@ -15,7 +15,7 @@ export const PluginData = {
 
 const write = (level, args) => {
   try {
-    process.stderr.write(`[game-hub][${level}] ${args.map(a => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}\n`)
+    process.stderr.write(`[alemonjs-wegame][${level}] ${args.map(a => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}\n`)
   } catch {
     // stderr 不可写时不影响主流程
   }
