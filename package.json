@@ -17,7 +17,7 @@
     "prestart": "yarn build"
   },
   "type": "module",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "main": "lib/index.js",
   "files": [
     "lib",
@@ -30,5 +30,5 @@
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "0e11ae59bf8f59a51097de1ed6217a2d195fb6a5"
+  "gitHead": "b8b185f172e0186f870962802fd215c9eb306123"
 }
