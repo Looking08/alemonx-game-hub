@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "files": {
+    "agent-0e38b510-41a8-5780-5e8f-568b2a4f2d6c": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/2c35cef9c38283f8478d1e808b1c129f371e50b3-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6572,
+      "sha": "492e06156dadd7c3bb0f77d54a7edece526869f4002c74e7b51db317f1970a34"
+    },
+    "agent-117ed9e3-49f3-6512-3ccf-0cada7e3823b": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/4a648cdbcbbeef137050deefeaf6a1369c606666-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4490,
+      "sha": "49f762cd2a01da1e8847fd4177dfe79e6c3efa093a6c49c318cfbea34d416a40"
+    },
+    "agent-1dbf2edd-4729-0984-3115-daa5eed44993": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/9f02060077f9d61dbe89555a339e6231006d9b7b-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 7090,
+      "sha": "aafce2109a2ab28a162a51048f04cb34b20b2591e3c8437db741f7174d959a2d"
+    },
+    "agent-1e58de9c-4950-5125-93e9-a0aee9f98746": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/820d36d431fff77b1e1ece39ad6f007746bd31f6-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4936,
+      "sha": "ee2c0d1e9908948e6ec968e9eb2ba0527e7b545d77789d9689e40d1eb82154c3"
+    },
+    "agent-22697a3d-45bf-8dd7-4fec-84a9e28c69d7": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/0f5b668b77499c0051201389d6ac5e7343c9727f-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4704,
+      "sha": "f4238793f50d54ba2c643fc367dd9562415f1ed74ebef0dee329fa5bcfcd3dac"
+    },
+    "agent-320b2a48-4d9b-a075-30f1-1f93a9b638fa": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/08b3d8822544bd327ebed0768c8b90fcec83d1a5-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5738,
+      "sha": "8bd171c51b0b26da167fe85910ed11eb0b44683979e8db4664b66a229c123584"
+    },
+    "agent-41fb69c1-4189-7b37-f117-bcaf1e96f1bf": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/ba51d43803082941b0274b66413b0acc972546dd-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6274,
+      "sha": "60335802386bd71086dee4d12d34b04aff00b7fde9b17d5402100fb7c5249eae"
+    },
+    "agent-569fdd95-4d10-43ab-ca70-79becc718b46": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/58a180961a14beb631877921e647c233804853c1-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5282,
+      "sha": "37c8d389cb2e2b9c2c62931304fffb46e528490d230f8b4988d4e64e43064e00"
+    },
+    "agent-5f8d3a7f-467b-97f3-062c-13acf203c006": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/e435c3378b7999a3338b408dbb5da8ba63f91150-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 7422,
+      "sha": "69ba0f03de073196bf62d1bb11b65e19aeac002a060fda219053c00a70d09183"
+    },
+    "agent-601dbbe7-43ce-be57-2a40-4abd24953621": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/fe52e0efac73ec782b19a54e98a4658b03677407-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 7072,
+      "sha": "fe1be1989902d0a2cef78be27e55c1882344f1e950fbe6ebb56536bcaa86609e"
+    },
+    "agent-6f2a04ca-43e0-be17-7f36-b3908627744d": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/37ea1466beebb54aad4f16efbad184566cb80368-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5700,
+      "sha": "3e3db01bccb6947a06300bbf645a158ec7c5e578ebf77db3f838bae0714ebd9e"
+    },
+    "agent-707eab51-4836-f488-046a-cda6bf494859": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/152244f121e61ca32bdd2bea9fc5370e315664fb-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4006,
+      "sha": "fb146f95ba2f4ce9c7ffde421d8438afb670616462fc2a81765fc9b94308d98e"
+    },
+    "agent-7c8a4701-4de6-9355-b254-e09bc2a34b72": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/39d3f1e45e9a416d6c7bd77cd37accaf16686061-587x900.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 9240,
+      "sha": "86c0f9c28c64733e0caa8f42752822f4c2b894a9fdb5798db1798e8ae0798c3b"
+    },
+    "agent-7f94d92c-4234-0a36-9646-3a87eb8b5c89": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/05e1a996814dd10d7179efee327d29a7be00e912-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4892,
+      "sha": "842311f0b25012d9e48db6a668c1cf33cbf703f11ebced559309462912a16d4b"
+    },
+    "agent-8e253930-4c05-31dd-1b6c-968525494517": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/015a083717e9687de8a741cfceddb836775b5f9f-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5244,
+      "sha": "1d14e6ed05bf3f988a69db2287553592f657f71381e9cd925219406278318db4"
+    },
+    "agent-92eeef5d-43b5-1d4a-8d03-b3927a09034b": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/b89de74fedbb633bdbd7a4423c270957aef18514-587x900.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6968,
+      "sha": "78f618fbfb30bf18afb6be07e1ffb0b3af9dd25043e98f5d3dd04cc1d2b68ec0"
+    },
+    "agent-95b78ed7-4637-86d9-7e41-71ba8c293152": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/1246b5c517f6c8fa660e884a7032c1c54994003e-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5776,
+      "sha": "a1da168295fe54fc95ebce8e7959b810360198c21ee33029f839362265e0cc60"
+    },
+    "agent-9f0d8ba9-4140-b941-57d3-a7ad57c6b417": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/51e62f3c74356a7501d06feba42ac643133257d7-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5218,
+      "sha": "8e4ceee3d8e77be34cf8b8a81f5ab644612a0721034e25bbda8e08dd52057695"
+    },
+    "agent-a3bfb853-43b2-7238-a4f1-ad90e9e46bcc": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7cb513c9b3eae3286449776e85753138436d553c-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5072,
+      "sha": "135c603085f54152a45da0c28e2feab2649f1a839b3c7cea19a5efbe67548723"
+    },
+    "agent-add6443a-41bd-e414-f6ad-e58d267f4e95": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/d41286dc9017bf79c0b4d907b7a260c27b0adb69-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4720,
+      "sha": "ce515f0a308436564bc9eba0f63855b522349d22fbad25812ac316721ff54d84"
+    },
+    "agent-b444168c-4e35-8076-db47-ef9bf368f384": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/3413df9939de606a355c1f88fbfc35f0774c19c9-587x900.jpg?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5058,
+      "sha": "9a154a114ee70573d08f72ab30e3a66dec700e7ad0ec6b4765348379247a88a3"
+    },
+    "agent-bb2a4828-46eb-8cd1-e765-15848195d751": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/14145d7bf9be17afa80c04ee4fbe200076cc1769-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6606,
+      "sha": "3d3621af91fc3852be1bed0b789689b7739e49aaf762234214f82b9618d795f1"
+    },
+    "agent-cc8b64c8-4b25-4ff9-6e7f-37b4da43d235": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/477284dfe402a85abcf6b07512bcd6f01c8fe60e-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 5616,
+      "sha": "83602695b236c35550ea47decd62d9c25d41f0eb584f278fbd2835a26e72f5a2"
+    },
+    "agent-dade69b4-4f5a-8528-247b-219e5a1facd6": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/e7099cc13a665ed2b556d514e50984393ed49967-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6056,
+      "sha": "036d957665aca7616cddf13346e1a6389d959b8706df5bac720779dac96e67ef"
+    },
+    "agent-ddd5a15c-4fbe-42fa-3789-11a55ca5ee04": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/676c6e8495265181f2966626f280bb29baaf86ca-587x900.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 9800,
+      "sha": "c328e964ae160f0f1402cee0cb762adc2978480a6e1d36ee78e02fa0dcd43128"
+    },
+    "agent-df1cb487-4902-002e-5c17-d28e83e78588": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/11c2b158d932076d3215749a34b7b4209b48ce44-587x900.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 9078,
+      "sha": "212c1241b316029cd01772cbcb3b15a04ed5eb3472ac113f5b6cfc6a2440f3cb"
+    },
+    "agent-e370fa57-4757-3604-3648-499e1f642d3f": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/8d88f133f735f6a9077679b1ece754e5624c728e-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6840,
+      "sha": "abd13f5c32407507964be3b4c50572ea65044213879d19f70109527b444199e1"
+    },
+    "agent-eb93336a-449b-9c1b-0a54-a891f7921d69": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/47387e354c34d51b84066bc47af3c5755b92b9c5-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 4852,
+      "sha": "96ca3f76813d5fb155a1c9163a6bb727c3a81bc7418f807c10bc9377d130e085"
+    },
+    "agent-efba5359-4016-a1e5-7626-b1ae76895940": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/370e4b820670ef0bac7e685f6e8c5e64d19f1890-587x900.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 9558,
+      "sha": "aa491dbf7088e74f8d469b2027ee1dd092ca480edb41658a0db3ba0645d5fe7f"
+    },
+    "agent-f94c3b30-42be-e959-889c-5aa313dba261": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/40b4b242b68afe30d21e7f95bdcacaebca46ea60-616x822.png?accountingTag=VAL&w=192&h=192&fit=crop&crop=top&fm=webp",
+      "size": 6408,
+      "sha": "610a8752063cd4c9ab028104bf9f43550241fcdb0cc1fc80b493229cb1dd59f6"
+    },
+    "map-1c18ab1f-420d-0d8b-71d0-77ad3c439115": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/6e3e66577519c8290d874aa94d82e28aec2ccc3e-915x515.jpg?accountingTag=VAL&w=480&fm=webp",
+      "size": 20946,
+      "sha": "1a47cee833b6a4df66f3b465ae15c805f625b59d68a8302cc9d75023177e3d09"
+    },
+    "map-224b0a95-48b9-f703-1bd8-67aca101a61f": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/53698d442a14b5a6be643d53eb970ac16442cb38-930x522.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 26160,
+      "sha": "890d14e20e03e26d0124c4eb5b5cb2a4a6f6e30589e327739601af6f8e31d189"
+    },
+    "map-2bee0dc9-4ffe-519b-1cbd-7fbe763a6047": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/bccc7b5f8647a4f654d4bb359247bce6e82c77ab-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 19654,
+      "sha": "ed6b0f23c29634aeef94aa46275dfcf370f56c3eb3b6b018f3b0e742884b2984"
+    },
+    "map-2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7df1e6ee284810ef0cbf8db369c214a8cbf6578c-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 19352,
+      "sha": "4be86a90fdb554e95e878ce2e05c190917f2ca67c128dd26faa19106d6900072"
+    },
+    "map-2fb9a4fd-47b8-4e7d-a969-74b4046ebd53": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/430fb50965f1d99cdaef3588df13d98dbea340cf-930x522.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 28482,
+      "sha": "7e9417b31b32f88614dca395f710645016de5e30e6d785bea769e69667adab69"
+    },
+    "map-2fe4ed3a-450a-948b-6d6b-e89a78e680a9": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/67d199e0f7108bc60e8293d3f9a37538b0b55b11-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 16960,
+      "sha": "2df83b446e5ef8afa315f8a623c1c39dd32af230c1981eb123b2e4d5f0909be8"
+    },
+    "map-756da597-416b-c0f2-f47b-afbdf28670bc": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/97986033c47822dad7ac5b1af24fa183b8b04983-915x515.jpg?accountingTag=VAL&w=480&fm=webp",
+      "size": 14316,
+      "sha": "ead5311f35a36b6ef2ba17ea725bdf28bbf7c95c2bbcb37fef243f07d2d8ca9d"
+    },
+    "map-7eaecc1b-4337-bbf6-6ab9-04b8f06b3319": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/5cb7e65c04a489eccd725ce693fdc11e99982e10-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 19602,
+      "sha": "45b45c9c7478249f44ec24ca18496aa40cf5221b3bb41788597de344fb65c5f4"
+    },
+    "map-92584fbe-486a-b1b2-9faa-39b0f486b498": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/5101e4ee241fbfca261bf8150230236c46c8b991-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 15132,
+      "sha": "4a937f671090c2017d447b2eee843e9978b8396bced28b47991ffa259af0a46b"
+    },
+    "map-b529448b-4d60-346e-e89e-00a4c527a405": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/983a6d66978aabd3ccd4e51517298d9a0b5467d9-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 12634,
+      "sha": "18464b05740826e4712e1f069263746a7ceb97dd4df61c1dd473acc90a22ce37"
+    },
+    "map-d960549e-485c-e861-8d71-aa9d1aed12a2": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/878d51688c0f9dd0de827162e80c40811668e0c6-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 22162,
+      "sha": "dbcfe5310d950b122d861aa27c864301960df8cda139b14a886b69e2b88635c3"
+    },
+    "map-e2ad5c54-4114-a870-9641-8ea21279579a": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/72853f583a0f6b25aed54870531756483a7b61de-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 13498,
+      "sha": "979c00258c0d4d7e2f135bf20e3a5311ebfe52d227644d00e4f11c24fe6f9fb7"
+    },
+    "map-fd267378-4d1d-484f-ff52-77821ed10dc2": {
+      "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7ba5df090f5efee7988d8d33f4b43c3441cb1aab-3840x2160.png?accountingTag=VAL&w=480&fm=webp",
+      "size": 10476,
+      "sha": "16f2c1c32052cc19e009707902587d9690c58095ec266a37faf5b4773a2dab44"
+    }
+  }
+}
