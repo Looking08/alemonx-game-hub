@@ -1,9 +1,0 @@
-{
-  "extends": "lvyjs/tsconfig.json",
-  "compilerOptions": {
-    "allowJs": true,
-    "checkJs": false,
-    "ignoreDeprecations": "6.0"
-  },
-  "include": ["src/**/*", "app.ts", "lvy.config.ts"]
-}

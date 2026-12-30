@@ -4,18 +4,7 @@
     "jsxp": "^1.4.0"
   },
   "description": "腾讯游戏",
-  "devDependencies": {
-    "@alemonjs/onebot": "^2.1.24",
-    "@alemonjs/qq-bot": "2.1.63",
-    "@types/node": "^22",
-    "alemonjs": "2.1.148",
-    "lvyjs": "0.4.0",
-    "tsx": "^4.23.0",
-    "typescript": "6.0.2"
-  },
   "name": "mybot",
-  "packageManager": "yarn@1.22.22",
-  "private": true,
   "scripts": {
     "app": "yarn start",
     "dev": "node --import tsx app.ts",
@@ -23,14 +12,12 @@
     "review": "npx alemonc start",
     "start": "node index.js",
     "warm": "node scripts/warm-cards.mjs",
-    "build": "lvy build && node scripts/build-assets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "yarn typecheck && yarn build && node --test --test-concurrency=1 test/*.test.mjs",
-    "prestart": "yarn build",
-    "prepack": "yarn build"
+    "prestart": "yarn build"
   },
   "type": "module",
-  "version": "1.0.0",
+  "version": "0.1.2",
   "main": "lib/index.js",
   "files": [
     "lib",
@@ -41,5 +28,6 @@
   ],
   "peerDependencies": {
     "alemonjs": "^2.1.130"
-  }
+  },
+  "gitHead": "b0002488f155814ff8791561f40a701bcba430e1"
 }
