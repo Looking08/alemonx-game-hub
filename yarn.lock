@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@alemonjs/db@^0.0.25":
-  version "0.0.25"
-  resolved "https://registry.npmmirror.com/@alemonjs/db/-/db-0.0.25.tgz#bf819d10c7f182cad0c26242f779ebeb13a7ee1a"
-  integrity sha512-B1ospLUVCO5GShP0i7yjtWOG+8VAu+0AZqUypUoMaWbqTND7AK7fuudlC0QmMJPRSR/QSFTsSQYHS2v4vin5Lw==
+"@alemonjs/db@^0.0.28":
+  version "0.0.28"
+  resolved "https://registry.npmjs.org/@alemonjs/db/-/db-0.0.28.tgz#de1c981c7473b654536836a52375d19fa01578da"
+  integrity sha512-vA1umUXkeS5k7gw9lzh+wOnNyTCm/Bxdmf1iBiNSkGI0XZ7V2slj3Ti1ehmGD3Rw1bpKUe5c6JjNtql8KXTCGQ==
   dependencies:
     dayjs "^1.11.13"
     fast-xml-parser "5.11.2"
@@ -21,10 +21,10 @@
     dayjs "^1.11.13"
     ws "^8.18.1"
 
-"@alemonjs/qq-bot@2.1.63":
-  version "2.1.63"
-  resolved "https://registry.npmjs.org/@alemonjs/qq-bot/-/qq-bot-2.1.63.tgz#715782b53b19b020368594a3cdb9c643a2b348b1"
-  integrity sha512-SnJEvN7JCJ8hB2wl9W8taQ8SjlY+F49n5ZdaSIRMkDx1YEVFXt/THMYtuC3biONF1HNSYzyqGUkI7ZBMAPpb0Q==
+"@alemonjs/qq-bot@2.1.64":
+  version "2.1.64"
+  resolved "https://registry.npmjs.org/@alemonjs/qq-bot/-/qq-bot-2.1.64.tgz#d101cc90245def6bd7b0d15df0fc3d759ebca658"
+  integrity sha512-5EQ4Qxe6MLjyMs5tQpVx0rjLb9g24G371C2zpDGateHXKy8j/M4BD9qvyv7FdASFJ6q8WvBDcQOXYmpNK5bofg==
   dependencies:
     "@noble/curves" "^1.7.0"
     axios "^1.4.0"
@@ -889,10 +889,10 @@ aggregate-error@^4.0.1:
     clean-stack "^4.0.0"
     indent-string "^5.0.0"
 
-alemonjs@2.1.148:
-  version "2.1.148"
-  resolved "https://registry.npmmirror.com/alemonjs/-/alemonjs-2.1.148.tgz#6f5879fc6927f56c660f5321121bdaa4f5411d49"
-  integrity sha512-UMXPpspr9HmiGo8Vy9ljiIuEM2a8PvT/1l6AYFe5tlsgrR2tAGXq2+c71hro5W9qfPmYGghJ1rLEje7Q6Y3lAg==
+alemonjs@2.1.150:
+  version "2.1.150"
+  resolved "https://registry.npmjs.org/alemonjs/-/alemonjs-2.1.150.tgz#0ac47d9a3480f977e65994a182de77acc18cfda5"
+  integrity sha512-TkLBqR6PBUMrVKa6y6be5gWqBLczBs9uFhPRdwJAG9Zz8O4N1mGuI0SEzqrTJOutJVIQduOu9VGzdt4uqg5gdQ==
   dependencies:
     "@koa/cors" "^5.0.0"
     "@napi-rs/canvas" "0.1.80"
