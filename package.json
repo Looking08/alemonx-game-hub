@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@alemonjs/db": "^0.0.25",
-    "jsxp": "^1.4.0"
+    "jsxp": "^1.5.1"
   },
   "description": "腾讯游戏",
   "name": "alemonjs-wegame",
@@ -17,7 +17,7 @@
     "prestart": "yarn build"
   },
   "type": "module",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "main": "lib/index.js",
   "files": [
     "lib",
@@ -30,5 +30,5 @@
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "b8b185f172e0186f870962802fd215c9eb306123"
+  "gitHead": "97c5688e13c47d27402eb9e4a8ef7072daf48e0d"
 }
