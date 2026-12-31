@@ -169,7 +169,7 @@ test('QQ 群聊和私聊最终请求同条包含图片和键盘，明确拒绝�
       await app.clock.advance(1100)
       const materialEvent = app.events[factory]({
         platform: 'qq-bot', botId: 'local', userId: 'owner', groupId: 'g',
-        text: factory === 'groupMessage' ? '/腾游素材 王者' : '#腾游检查素材 王者'
+        text: factory === 'groupMessage' ? '/腾游素材 王者' : '/腾游检查素材 王者'
       }, { IsMaster: true })
       const reply = await app.dispatch(materialEvent)
       assert.deepEqual(reply.errors, [])

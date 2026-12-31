@@ -14,7 +14,7 @@ const appGroup = router.group({
   routeText: {
     prefixes: [...COMMAND_PREFIXES],
     stripPrefix: true,
-    allowBare: true
+    allowBare: false
   }
 })
 

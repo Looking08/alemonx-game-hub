@@ -203,7 +203,7 @@ test('浏览器启动挂起和渲染中取消都释放队列，旧任务不会�
   assert.equal(readdirSync(join(root, 'cache')).length, 1)
 })
 
-test('菜单、帮助、登录与错误提示优先展示单个 /，兼容前缀仅用于输入', async () => {
+test('菜单、帮助、登录与错误提示统一展示单个 /', async () => {
   const { GAMES } = await import('../lib/game/menu/data.js')
   const { level1Html } = await import('../lib/game/menu/html.js')
   const { level1Text, gameHelpText } = await import('../lib/game/menu.js')
@@ -241,7 +241,7 @@ test('菜单、帮助、登录与错误提示优先展示单个 /，兼容前缀
     assert.ok(cardActions(success).flat().some(([,cmd]) => cmd === '/登录状态'))
   }
   assert.match(helpText(), /\/王者帮助/)
-  const error = errorCard('提示', '请重试', ['#王者帮助', '/瓦登录 QQ', '和平帮助'])
+  const error = errorCard('提示', '请重试', ['/王者帮助', '/瓦登录 QQ', '和平帮助'])
   assert.deepEqual(error.buttons.flat().map(([,cmd]) => cmd), ['/王者帮助', '/瓦登录 QQ'])
 })
 
@@ -249,7 +249,7 @@ test('同一指令使用六种输入方式时，查询与登录别名解析一�
   const { handlers, resolveHandler } = await import('../lib/game/commands.js')
   const { LOGIN_ALIAS, loginCommandOf } = await import('../lib/game/hub.js')
   const { commandText, argOf } = await import('../lib/game/args.js')
-  for (const prefix of ['/', '#', '＃', '!', '！', '']) {
+  for (const prefix of ['/']) {
     for (const [key, handler] of Object.entries(handlers)) {
       assert.equal(resolveHandler(prefix + key), handler)
       assert.deepEqual(cardActions({ key: prefix + key }), cardActions({ key }))
@@ -279,7 +279,7 @@ test('腾讯游戏使用 /腾游帮助，旧入口仍能打开同一菜单，出
     assert.ok(html.includes('腾讯游戏'))
     assert.ok(current.text.includes('/腾游帮助'))
     assert.doesNotMatch(html + current.text, /游戏中心|游戏帮助|ALEMONJS WEGAME/)
-    for (const prefix of ['/', '#', '＃', '!', '！', '']) {
+    for (const prefix of ['/']) {
       for (const name of ['腾游帮助', '游戏帮助']) {
         const key = prefix + name
         assert.equal(resolveHandler(key), resolveHandler('腾游帮助'))
@@ -301,7 +301,7 @@ test('通用文字回复使用腾讯游戏，旧指令只在指令位置转换',
   const general = await import('../lib/game/cards-response.js')
   const { commandText } = await import('../lib/game/args.js')
   const { errorCard } = await import('../lib/game/cards.js')
-  const error = errorCard('查询失败', '请稍后再试', ['游戏帮助', '#游戏帮助 王者'])
+  const error = errorCard('查询失败', '请稍后再试', ['游戏帮助', '/游戏帮助 王者'])
   assert.equal(error.type, 'text')
   assert.equal(error.model, undefined)
   for (const text of [general.helpText(), general.helloText('昵称'), general.pingText(), general.statusText(), error.text]) {

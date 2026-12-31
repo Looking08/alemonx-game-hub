@@ -81,14 +81,16 @@ test('真实 AlemonJS 路由、菜单图片、跨插件状态与本人解绑', a
       {},
       { Platform: 'onebot', BotId: 'bot', UserId: id, ChannelId: 'room', MessageId: text, MessageText: text }
     )
+  for (const prefix of ['#', '＃', '!', '！', '／', '+', '*', '¥', '￥', '']) {
+    const result = await app.dispatch(event(prefix + '腾游帮助', 'legacy-' + prefix))
+    assert.deepEqual(result.errors, [])
+    assert.deepEqual(result.messages, [])
+  }
   for (const [idx, text] of [
-    ...['/', '#', '＃', '!', '！', ''].flatMap(prefix => [
-      prefix + '腾游帮助', prefix + '游戏帮助', prefix + '游戏帮助 王者', prefix + '腾游帮助 王者'
-    ]),
+    '/腾游帮助', '/游戏帮助', '/游戏帮助 王者', '/腾游帮助 王者',
     '/王者帮助',
-    '#和平帮助',
-    '！瓦帮助',
-    '!瓦帮助',
+    '/和平帮助',
+    '/瓦帮助',
     '其他插件'
   ].entries()) {
     const result = await app.dispatch(event(text, String(idx + 1), idx % 2 === 1))
@@ -224,11 +226,11 @@ test('三游戏双通道登录，二维码回复和独立后台推送', { skip: 
   await app.mount(plugin, undefined, manifest.name)
   const cases = [
     ['kog', '/王者登录', 'wx'],
-    ['kog', '#王者QQ登录', 'qq'],
-    ['pubg', '＃和平登录 微信', 'wx'],
-    ['pubg', '!和平登录 QQ', 'qq'],
-    ['val', '！瓦登录', 'wx'],
-    ['val', '掌瓦QQ登录', 'qq']
+    ['kog', '/王者QQ登录', 'qq'],
+    ['pubg', '/和平登录 微信', 'wx'],
+    ['pubg', '/和平登录 QQ', 'qq'],
+    ['val', '/瓦登录', 'wx'],
+    ['val', '/掌瓦QQ登录', 'qq']
   ]
   for (const [i, [game, text, channel]] of cases.entries()) {
     const user = String(i + 350)
@@ -371,7 +373,7 @@ test('全部查询及三种连写详情返回卡片或菜单，并传递正确�
     assert.deepEqual(result.messages[0].nodes.map(n => n.type), expected, key)
   }
   // 通过真实派发核对前缀剥离、别名、多个参数和发送到引擎的局号。
-  for (const prefix of ['/', '#', '＃', '!', '！', '']) {
+  for (const prefix of ['/']) {
     for (const factory of ['groupMessage', 'privateMessage']) {
       for (const [command, index] of [['无畏契约详情2', '2'], ['瓦详细 3', '3'], ['对局详情 瓦 4', '4']]) {
         await app.clock.advance(1100)

@@ -1,6 +1,6 @@
 import { HELP_KEY, LEGACY_HELP_KEY } from './brand.mjs'
 // 第一个前缀用于展示和按钮回发，其余只用于兼容旧输入。
-export const COMMAND_PREFIXES = Object.freeze(['/', '#', '＃', '!', '！'])
+export const COMMAND_PREFIXES = Object.freeze(['/'])
 
 export function commandName(value) {
   const text = String(value ?? '').trim()

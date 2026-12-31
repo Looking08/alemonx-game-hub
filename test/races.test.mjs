@@ -184,7 +184,7 @@ test('实际框架派发旧版详情、拒收二维码和登录申请中解绑',
       return { players: [], totals: {} }
     }
   })
-  const detail = await app.dispatch(event('对局详情 瓦 2', '601'))
+  const detail = await app.dispatch(event('/对局详情 瓦 2', '601'))
   assert.deepEqual(detail.errors, [])
   assert.deepEqual(requests, [['qq:601', '2']])
   const qr = {
@@ -209,12 +209,12 @@ test('实际框架派发旧版详情、拒收二维码和登录申请中解绑',
     }
   })
   reject = true
-  const failure = await app.dispatch(event('王者登录', '602'))
+  const failure = await app.dispatch(event('/王者登录', '602'))
   assert.deepEqual(failure.errors, [])
   assert.equal(db.getSession('qq:602'), null)
   assert.equal(polls, 0)
   reject = false
-  const pending = app.dispatch(event('王者QQ登录', '603'))
+  const pending = app.dispatch(event('/王者QQ登录', '603'))
   try {
     await started.promise
     await unbindCard('qq:603', 'kog')
