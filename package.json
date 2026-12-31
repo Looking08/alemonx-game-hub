@@ -18,6 +18,7 @@
     "./*": "./*"
   },
   "scripts": {
+    "release": "npx --yes --package=alemonjs@2.1.154 alemonc publish --no-tag",
     "dev": "node --import tsx app.ts",
     "start": "node index.js",
     "app": "yarn start",
