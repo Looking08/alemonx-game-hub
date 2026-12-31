@@ -11,7 +11,7 @@ import { gameHelpText, gameIdOf, level1Text, menuImage } from './menu.mjs'
 
 /**
  * 帮助：一级菜单（支持的三个游戏），带参数直接跳二级。
- * 菜单是预渲染的 PNG，同时保留发送失败时的文字说明；没有图（新机器没跑过 render.mjs）回退文本。
+ * 菜单是预渲染的 WebP，同时保留发送失败时的文字说明；没有图（新机器没跑过 render.mjs）回退文本。
  */
 function helpMenu(arg) {
   const gameId = gameIdOf(arg)

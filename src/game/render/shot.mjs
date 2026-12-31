@@ -3,7 +3,7 @@ import path from 'node:path'
 import { imageMime, writeImage } from './image.mjs'
 export { writeImage } from './image.mjs'
 import { createHash } from 'node:crypto'
-import { Playwright } from 'jsxp'
+import { BrowserManager } from 'jsxp'
 import { renderDir } from '../../infrastructure/render-dir.mjs'
 
 const CACHE_DIR = path.join(renderDir, 'cache')
@@ -25,7 +25,7 @@ const launch = {
   timeout: 30_000,
   args: ['--disable-dev-shm-usage', '--hide-scrollbars', '--disable-background-networking']
 }
-let renderer = new Playwright(launch)
+let renderer = new BrowserManager(launch)
 let idleTimer = null
 let closed = false
 
@@ -35,7 +35,7 @@ async function withBrowser(run, timeout = 40000, signal) {
   const active = renderer
   let timer, cancel
   const task = (async () => {
-    if (!(await active.isStart())) throw new Error('JSXP 启动失败，请检查 CHROME_BIN')
+    if (!(await active.isStart())) throw new Error('JSXP 渲染引擎启动失败')
     if (active !== renderer) {
       await active.close()
       return
@@ -47,7 +47,7 @@ async function withBrowser(run, timeout = 40000, signal) {
     const deadline = new Promise((_, reject) => {
       const stop = reason => {
         if (active !== renderer) return
-        renderer = new Playwright(launch)
+        renderer = new BrowserManager(launch)
         reject(reason)
         void active.close().catch(() => {})
       }
@@ -86,7 +86,7 @@ function trimCache() {
   try {
     const files = fs
       .readdirSync(CACHE_DIR)
-      .filter(name => name.endsWith('.png') || name.endsWith('.jpg'))
+      .filter(name => name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.webp'))
       .map(name => {
         const file = path.join(CACHE_DIR, name)
         return { file, mtime: fs.statSync(file).mtimeMs }
@@ -110,10 +110,10 @@ function renderFrame(html, options, timeout, signal) {
   return withBrowser(active => active.render(html, options), timeout, signal)
 }
 
-// 普通图片用 JPEG，菜单和二维码用无损 PNG。登录二维码禁止落盘。
+// 默认使用 WebP。登录二维码禁止落盘。
 export function renderHtmlToPng(
   html,
-  { width, height, format = 'jpeg', quality = 88, cache = true, signal, timeout = 40000 } = {}
+  { width, height, format = 'webp', quality, cache = true, signal, timeout = 40000 } = {}
 ) {
   if (closed) return Promise.reject(new Error('渲染器已停止'))
   return enqueue(async () => {
@@ -123,7 +123,7 @@ export function renderHtmlToPng(
       const key = createHash('sha256')
         .update(`jsxp:${width}x${height}@${SCALE}:${format}:${quality}:${html}`)
         .digest('hex')
-      file = path.join(CACHE_DIR, key + (format === 'png' ? '.png' : '.jpg'))
+      file = path.join(CACHE_DIR, key + (format === 'png' ? '.png' : format === 'webp' ? '.webp' : '.jpg'))
       try {
         const hit = fs.readFileSync(file)
         // 旧版本可能在写入过程中被中断。缺少文件尾标记时重新渲染。
@@ -138,12 +138,8 @@ export function renderHtmlToPng(
         html,
         {
           selector: 'body',
-          screenshot: format === 'png' ? { type: 'png' } : { type: 'jpeg', quality },
-          playwright: {
-            context: { viewport: { width, height }, deviceScaleFactor: SCALE },
-            waitForFonts: true,
-            retryOnBrowserError: false
-          }
+          screenshot: { type: format, quality },
+          shotium: { viewport: { width, height }, scale: SCALE }
         },
         timeout,
         signal
@@ -178,12 +174,12 @@ export function closeRenderer() {
 }
 
 /**
- * 后台把浏览器先拉起来。启动时调一次，用户第一条指令就不用等那 8~19 秒的冷启动。
+ * 提前启动默认渲染引擎。
  * 失败无所谓，真渲染时会再试。
  */
 export function warmRenderer() {
   if (closed) return Promise.resolve(null)
-  return enqueue(() => withBrowser(active => active.browser))
+  return enqueue(() => withBrowser(active => active))
     .then(browser => {
       touchIdle()
       return browser

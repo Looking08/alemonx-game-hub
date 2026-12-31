@@ -85,12 +85,12 @@
 
 <table>
 <tr>
-<td width="50%"><img src="src/game/menu/img/help.png" alt="腾讯游戏菜单"></td>
-<td width="50%"><img src="src/game/menu/img/kog.png" alt="王者荣耀菜单"></td>
+<td width="50%"><img src="src/game/menu/img/help.webp" alt="腾讯游戏菜单"></td>
+<td width="50%"><img src="src/game/menu/img/kog.webp" alt="王者荣耀菜单"></td>
 </tr>
 <tr>
-<td width="50%"><img src="src/game/menu/img/pubg.png" alt="和平精英菜单"></td>
-<td width="50%"><img src="src/game/menu/img/val.png" alt="无畏契约菜单"></td>
+<td width="50%"><img src="src/game/menu/img/pubg.webp" alt="和平精英菜单"></td>
+<td width="50%"><img src="src/game/menu/img/val.webp" alt="无畏契约菜单"></td>
 </tr>
 </table>
 

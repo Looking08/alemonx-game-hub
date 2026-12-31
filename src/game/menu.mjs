@@ -17,10 +17,10 @@ const IMG_DIR = path.join(HERE, 'menu', 'img')
 
 /** 'help' | 'kog' | 'pubg' | 'val' → Buffer；没有就返回 null */
 export function menuImage(name) {
-  const file = path.join(IMG_DIR, `${name}.png`)
+  const file = path.join(IMG_DIR, `${name}.webp`)
   try {
     const image = fs.readFileSync(file)
-    return imageMime(image) === 'image/png' ? image : null
+    return imageMime(image) === 'image/webp' ? image : null
   } catch {
     return null
   }

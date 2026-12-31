@@ -18,9 +18,9 @@ try {
   for (const { name, html } of jobs) {
     if (only && name !== only) continue
     const [width, height] = canvasOf(name)
-    const image = await renderHtmlToPng(html, { width, height, format: 'png', cache: false })
-    writeImage(path.join(OUT_DIR, name + '.png'), image)
-    console.log(name, image.readUInt32BE(16), image.readUInt32BE(20), image.length)
+    const image = await renderHtmlToPng(html, { width, height, cache: false })
+    writeImage(path.join(OUT_DIR, name + '.webp'), image)
+    console.log(name, image.readUInt16LE(26) & 0x3fff, image.readUInt16LE(28) & 0x3fff, image.length)
   }
 } finally {
   await closeRenderer()

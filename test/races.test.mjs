@@ -103,7 +103,9 @@ test('旧版详情指令保留游戏和局号', async () => {
   assert.deepEqual(parseDetailArgs(arg), { game: 'val', index: '2' })
 })
 
-test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏览器', { skip: !setting('TEST_CHROME') }, async () => {
+test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏览器', { skip: !setting('TEST_CHROME') }, async t => {
+  const { BrowserManager } = await import('jsxp')
+  const close = t.mock.method(BrowserManager.prototype, 'close')
   const { openRenderer, closeRenderer, warmRenderer, renderHtmlToPng } = await import('../lib/game/render/shot.js')
   const render = () => renderHtmlToPng('<b>alemonjs-wegame</b>', { width: 200, height: 100 })
   const controller = new AbortController()
@@ -112,18 +114,19 @@ test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏�
   controller.abort()
   const [browser, bytes] = await Promise.all([warm, render(), closeRenderer(), assert.rejects(queued, {name:'AbortError'})])
   assert.ok(bytes.length)
-  assert.equal(browser.isConnected(), false)
+  assert.ok(close.mock.calls.some(call => call.this === browser))
   assert.equal(await warmRenderer(), null)
   await assert.rejects(render(), /已停止/)
   openRenderer()
   try {
-    assert.ok((await warmRenderer()).isConnected())
+    assert.equal((await warmRenderer()).getEngine(), 'shotium')
     const dir = join(root, 'render', 'cache')
     const files = readdirSync(dir)
     assert.equal(files.length, 1)
     writeFileSync(join(dir, files[0]), bytes.subarray(0, 12))
     const repaired = await render()
-    assert.equal(repaired.readUInt16BE(repaired.length - 2), 0xffd9)
+    assert.equal(repaired.toString('ascii', 8, 12), 'WEBP')
+    assert.equal(repaired.readUInt32LE(4) + 8, repaired.length)
     assert.equal(readdirSync(dir).length, 1)
   } finally {
     await closeRenderer()
@@ -131,13 +134,13 @@ test('并发预热、渲染与卸载按序执行，卸载后不得拉起新浏�
 })
 
 test('JSXP 卡死时隔离旧实例，迟到结果不写缓存，下一张能正常出图', { skip: !setting('TEST_CHROME') }, async t => {
-  const { Playwright } = await import('jsxp')
+  const { BrowserManager } = await import('jsxp')
   const { openRenderer, closeRenderer, renderHtmlToPng, warmRenderer } = await import('../lib/game/render/shot.js')
   openRenderer()
   t.after(closeRenderer)
   const pending = Promise.withResolvers()
   const old = await warmRenderer()
-  const stuck = t.mock.method(Playwright.prototype, 'render', () => pending.promise, { times: 1 })
+  const stuck = t.mock.method(BrowserManager.prototype, 'render', () => pending.promise, { times: 1 })
   const options = {width:200, height:100, format:'png'}
   await assert.rejects(renderHtmlToPng('<b>timeout</b>', {...options, timeout:40}), /渲染超时/)
   stuck.mock.restore()

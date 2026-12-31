@@ -233,7 +233,7 @@ test(
     app.actions.on('media.resource.capabilities', () => ok(native ? { usages: { message: usage } } : restricted))
     app.actions.on('media.resource.upload', ({ payload }) => {
       assert.equal(payload.params.usage, 'message')
-      assert.equal(Buffer.from(payload.params.source.data, 'base64').subarray(1, 4).toString(), 'PNG')
+      assert.equal(Buffer.from(payload.params.source.data, 'base64').subarray(8, 12).toString(), 'WEBP')
       if (cancel) controller.abort()
       return ok(resource)
     })
@@ -245,6 +245,8 @@ test(
       const route = payload.event.name.startsWith('private.') ? C2C_MESSAGE_CREATE : GROUP_AT_MESSAGE_CREATE
       return route(client, payload.event, payload.params.format)
     })
+    const cachedImages = () => readdirSync(root, { recursive: true }).filter(file => /\.(?:png|webp|jpg)$/.test(file)).sort()
+    const beforeQr = cachedImages()
     for (cancel of [true, false]) {
       controller = new AbortController()
       const event = app.events.groupMessage({ platform: 'qq-bot', botId: 'local', userId: 'u', groupId: 'g' })
@@ -279,7 +281,7 @@ test(
       assert.deepEqual(sent.keyboard.content.rows[0].buttons.map(b => b.action.data), ['/营地登录 QQ', '/登录状态'])
       assert.equal(requests.length, 1)
     }
-    assert.ok(!readdirSync(root, { recursive: true }).some(file => file.endsWith('.png')))
+    assert.deepEqual(cachedImages(), beforeQr)
   }
 )
 

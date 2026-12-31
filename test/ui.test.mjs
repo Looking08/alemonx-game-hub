@@ -71,7 +71,13 @@ test('四张菜单、六种内容区块及完整英雄图鉴没有坏图和溢�
   const { GAMES } = await import('../lib/game/menu/data.js')
   const { level1Html, level2Html } = await import('../lib/game/menu/html.js')
   const { menuImage } = await import('../lib/game/menu.js')
-  const browser = await warmRenderer()
+  assert.equal((await warmRenderer()).getEngine(), 'shotium')
+  // DOM 验收独立运行，实际卡片走默认渲染器。
+  const { Playwright } = await import('jsxp')
+  const inspector = new Playwright()
+  t.after(() => inspector.close())
+  await inspector.start()
+  const browser = inspector.browser
   t.after(closeRenderer)
   const page = await browser.newPage({ viewport: { width: 840, height: 600 } })
   const check = async (name, html) => {
@@ -100,10 +106,10 @@ test('四张菜单、六种内容区块及完整英雄图鉴没有坏图和溢�
       }
     }
     const bytes = menuImage(name)
-    assert.equal(bytes.readUInt32BE(16), 1680)
-    // 构建机和运行端的字体不同，预渲染 PNG 的高度不必和本机排版逐像素相同。
-    assert.ok(bytes.readUInt32BE(20) > 1200, name)
-    assert.ok(bytes.equals(readFileSync('src/game/menu/img/' + name + '.png')), name)
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, 1680)
+    // 构建机和运行端的字体不同，预渲染 WebP 的高度不必和本机排版逐像素相同。
+    assert.ok((bytes.readUInt16LE(28) & 0x3fff) > 1200, name)
+    assert.ok(bytes.equals(readFileSync('src/game/menu/img/' + name + '.webp')), name)
   }
   const long = '跨服玩家' + 'LongName0123456789'.repeat(6)
   const icon = await imgData('local:src/game/render/art/pubg.webp')
@@ -154,8 +160,8 @@ test('四张菜单、六种内容区块及完整英雄图鉴没有坏图和溢�
   const { html, width, height } = cardHtml((await heroesCard()).model)
   await check('英雄图鉴', html)
   assert.equal(await page.locator('.tile img').count(), items.length)
-  const png = await renderHtmlToPng(html, { width, height, format: 'png', cache: false })
-  assert.ok(Math.abs(png.readUInt32BE(20) - 2 * (await page.evaluate(() => document.body.offsetHeight))) <= 2)
+  const png = await renderHtmlToPng(html, { width, height, cache: false })
+  assert.ok(Math.abs((png.readUInt16LE(28) & 0x3fff) - 2 * (await page.evaluate(() => document.body.offsetHeight))) <= 2)
   t.mock.method(games, 'pubg', async () => ({
     battleDetail: async () => ({ members: [], divName: '超级王牌', resultDesc: long })
   }))
@@ -165,13 +171,13 @@ test('四张菜单、六种内容区块及完整英雄图鉴没有坏图和溢�
 })
 
 test('浏览器启动挂起和渲染中取消都释放队列，旧任务不会写入缓存', chrome, async t => {
-  const { Playwright } = await import('jsxp')
+  const { BrowserManager } = await import('jsxp')
   const { openRenderer } = await import('../lib/game/render/shot.js')
   openRenderer()
   t.after(closeRenderer)
   const pending = Promise.withResolvers()
   const opts = { width: 200, height: 100, timeout: 40 }
-  const mock = t.mock.method(Playwright.prototype, 'isStart', () => pending.promise, { times: 1 })
+  const mock = t.mock.method(BrowserManager.prototype, 'isStart', () => pending.promise, { times: 1 })
   await assert.rejects(renderHtmlToPng('late', opts), /渲染超时/)
   mock.mock.restore()
   pending.resolve(true)
@@ -179,7 +185,7 @@ test('浏览器启动挂起和渲染中取消都释放队列，旧任务不会�
   const delayed = Promise.withResolvers()
   const controller = new AbortController()
   const render = t.mock.method(
-    Playwright.prototype,
+    BrowserManager.prototype,
     'render',
     () => {
       started.resolve()

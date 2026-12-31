@@ -73,7 +73,7 @@ async function deliver(send, payload, signal, context) {
   try {
     if (model && type !== 'text') {
       const { html, width, height } = cardHtml(model)
-      image = await renderHtmlToPng(html, { width, height, format: model.png ? 'png' : 'jpeg', cache: !qr, signal })
+      image = await renderHtmlToPng(html, { width, height, cache: !qr, signal })
     }
     if (signal?.aborted) return false
     if (!Buffer.isBuffer(image) || !image.length) image = undefined
