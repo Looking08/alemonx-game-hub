@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-wegame",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "腾讯游戏",
   "type": "module",
   "main": "lib/index.js",
@@ -35,5 +35,5 @@
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "2af3892cc3532d8e3185ac27f153eed804c4f340"
+  "gitHead": "67043fa6fc7169a0eb7198a911c76f638f08c1a2"
 }
