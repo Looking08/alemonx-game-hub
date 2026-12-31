@@ -1,23 +1,8 @@
 {
-  "dependencies": {
-    "@alemonjs/db": "^0.0.25",
-    "jsxp": "^1.5.1"
-  },
-  "description": "腾讯游戏",
   "name": "alemonjs-wegame",
-  "scripts": {
-    "app": "yarn start",
-    "dev": "node --import tsx app.ts",
-    "menu": "node src/game/menu/render.mjs",
-    "review": "npx alemonc start",
-    "start": "node index.js",
-    "warm": "node scripts/warm-cards.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "yarn typecheck && yarn build && node --test --test-concurrency=1 test/*.test.mjs",
-    "prestart": "yarn build"
-  },
+  "version": "0.1.7",
+  "description": "腾讯游戏",
   "type": "module",
-  "version": "0.1.6",
   "main": "lib/index.js",
   "files": [
     "lib",
@@ -27,8 +12,28 @@
     "!lib/game/render/cache",
     "!lib/game/render/assets"
   ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./package": "./package.json",
+    "./*": "./*"
+  },
+  "scripts": {
+    "dev": "node --import tsx app.ts",
+    "start": "node index.js",
+    "app": "yarn start",
+    "typecheck": "tsc --noEmit",
+    "test": "yarn typecheck && yarn build && node --test --test-concurrency=1 test/*.test.mjs",
+    "menu": "node src/game/menu/render.mjs",
+    "review": "npx alemonc start",
+    "warm": "node scripts/warm-cards.mjs",
+    "prestart": "yarn build"
+  },
+  "dependencies": {
+    "@alemonjs/db": "^0.0.28",
+    "jsxp": "^1.5.1"
+  },
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "97c5688e13c47d27402eb9e4a8ef7072daf48e0d"
+  "gitHead": "2af3892cc3532d8e3185ac27f153eed804c4f340"
 }

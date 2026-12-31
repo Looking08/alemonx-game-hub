@@ -24,3 +24,9 @@ node_modules/
 *.key
 .DS_Store
 *.local
+
+# Local development
+.eslintcache
+.cache/
+coverage/
+/alemon.config.yaml
