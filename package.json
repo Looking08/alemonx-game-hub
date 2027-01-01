@@ -43,7 +43,7 @@
   "packageManager": "yarn@1.22.22",
   "dependencies": {
     "@alemonjs/db": "^0.0.28",
-    "jsxp": "^1.5.1"
+    "jsxp": "^1.6.0"
   },
   "peerDependencies": {
     "alemonjs": "^2.1.130"
