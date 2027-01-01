@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-wegame",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "腾讯游戏",
   "type": "module",
   "main": "lib/index.js",
@@ -18,6 +18,7 @@
     "./*": "./*"
   },
   "scripts": {
+    "release": "npx --yes --package=alemonjs@2.1.154 alemonc publish --no-tag",
     "dev": "node --import tsx app.ts",
     "start": "node index.js",
     "app": "yarn start",
@@ -30,10 +31,10 @@
   },
   "dependencies": {
     "@alemonjs/db": "^0.0.28",
-    "jsxp": "^1.5.1"
+    "jsxp": "^1.6.0"
   },
   "peerDependencies": {
     "alemonjs": "^2.1.130"
   },
-  "gitHead": "67043fa6fc7169a0eb7198a911c76f638f08c1a2"
+  "gitHead": "3dc5fb27ebcb788cc92dd747baed04d0555f759f"
 }
